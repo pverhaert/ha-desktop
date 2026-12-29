@@ -1,6 +1,6 @@
 [package]
 name = "ha-desktop"
-version = "0.1.0"
+version = "0.2.0"
 description = "Windows desktop application for Home Assistant with ordered connection failover"
 authors = ["Patrick Verhaert"]
 edition = "2021"

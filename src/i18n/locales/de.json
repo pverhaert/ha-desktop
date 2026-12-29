@@ -92,6 +92,8 @@
     "showTrayCloseNoticeDescription": "Zeigt eine Erinnerung an, wenn HA Desktop beim Schliessen im System-Tray weiterlaeuft.",
     "autoCheckUpdatesLabel": "Automatisch nach Updates suchen",
     "autoCheckUpdatesDescription": "Prueft beim Start GitHub Releases und benachrichtigt Sie, wenn eine neue Version von HA Desktop verfuegbar ist.",
+    "autoInstallUpdatesLabel": "Updates automatisch installieren",
+    "autoInstallUpdatesDescription": "Laedt neue Versionen von HA Desktop automatisch herunter und installiert sie, sobald ein Update gefunden wird.",
     "startWithWindowsLabel": "Mit Windows starten",
     "startWithWindowsDescription": "Startet HA Desktop automatisch nach der Anmeldung bei Windows.",
     "allowInvalidCertsLabel": "Selbstsignierte TLS-Zertifikate zulassen",
@@ -117,6 +119,7 @@
     "installUpdateButton": "Herunterladen und installieren",
     "installingUpdate": "Installiere...",
     "downloadingUpdate": "Herunterladen...",
+    "upToDateBadge": "Aktuell",
     "upToDateMessage": "Sie verwenden die neueste Version von HA Desktop.",
     "updaterNotConfigured": "Der Signaturschluessel fuer automatische Updates ist noch nicht konfiguriert. Fuegen Sie Ihren oeffentlichen Schluessel in src-tauri/tauri.conf.json hinzu, um GitHub-Releases-Updates zu aktivieren."
   },

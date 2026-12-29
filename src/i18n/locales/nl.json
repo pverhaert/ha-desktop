@@ -92,6 +92,8 @@
     "showTrayCloseNoticeDescription": "Toon een herinnering wanneer sluiten van het venster HA Desktop actief houdt in het systeemvak.",
     "autoCheckUpdatesLabel": "Automatisch controleren op updates",
     "autoCheckUpdatesDescription": "Controleer GitHub Releases bij het opstarten en meld wanneer een nieuwe versie van HA Desktop beschikbaar is.",
+    "autoInstallUpdatesLabel": "Automatisch updaten",
+    "autoInstallUpdatesDescription": "Download en installeer nieuwe versies van HA Desktop automatisch zodra een update wordt gevonden.",
     "startWithWindowsLabel": "Starten met Windows",
     "startWithWindowsDescription": "Start HA Desktop automatisch wanneer u zich aanmeldt bij Windows.",
     "allowInvalidCertsLabel": "Zelfondertekende TLS-certificaten toestaan",
@@ -117,6 +119,7 @@
     "installUpdateButton": "Downloaden en installeren",
     "installingUpdate": "Installeren...",
     "downloadingUpdate": "Downloaden...",
+    "upToDateBadge": "Actueel",
     "upToDateMessage": "U gebruikt de nieuwste versie van HA Desktop.",
     "updaterNotConfigured": "De handtekeningsleutel voor automatische updates is nog niet geconfigureerd. Voeg uw publieke sleutel toe in src-tauri/tauri.conf.json om updates via GitHub Releases te activeren."
   },

@@ -194,7 +194,7 @@ export async function setAutostartEnabled(enabled: boolean): Promise<void> {
 
 export async function getAppVersion(): Promise<string> {
   if (!isTauriRuntime()) {
-    return "0.1.0";
+    return "0.2.0";
   }
   return invoke<string>("get_app_version");
 }
@@ -203,7 +203,7 @@ export async function checkForUpdates(): Promise<UpdateCheckResult> {
   if (!isTauriRuntime()) {
     return {
       status: "not_configured",
-      currentVersion: "0.1.0",
+      currentVersion: "0.2.0",
     };
   }
   return invoke<UpdateCheckResult>("check_for_updates");

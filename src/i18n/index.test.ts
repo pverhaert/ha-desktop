@@ -20,7 +20,9 @@ describe("i18n locale resolution and completeness", () => {
     expect(resolveLocale("nl-BE")).toBe("nl");
     expect(resolveLocale("fr_FR")).toBe("fr");
     expect(resolveLocale("DE-de")).toBe("de");
-    expect(resolveLocale("es-ES")).toBe(DEFAULT_LOCALE);
+    expect(resolveLocale("es-ES")).toBe("es");
+    expect(resolveLocale("pt-BR")).toBe("pt");
+    expect(resolveLocale("ja-JP")).toBe(DEFAULT_LOCALE);
     expect(resolveLocale("")).toBe(DEFAULT_LOCALE);
     expect(resolveLocale(undefined)).toBe(DEFAULT_LOCALE);
   });

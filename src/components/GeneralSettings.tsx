@@ -276,6 +276,25 @@ export function GeneralSettings({ config, onUpdateConfig }: GeneralSettingsProps
 
         <div className="setting-row">
           <div className="setting-info">
+            <label htmlFor="setting-auto-install-updates" className="setting-label">
+              {t("general.autoInstallUpdatesLabel")}
+            </label>
+            <p className="setting-description">{t("general.autoInstallUpdatesDescription")}</p>
+          </div>
+          <label className="switch">
+            <input
+              id="setting-auto-install-updates"
+              type="checkbox"
+              disabled={!config.autoCheckUpdates}
+              checked={config.autoInstallUpdates}
+              onChange={(event) => onUpdateConfig({ autoInstallUpdates: event.target.checked })}
+            />
+            <span className="switch-track" />
+          </label>
+        </div>
+
+        <div className="setting-row">
+          <div className="setting-info">
             <label htmlFor="setting-invalid-certs" className="setting-label">
               {t("general.allowInvalidCertsLabel")}
             </label>

@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useI18n } from "../i18n";
-import { connectToProfile, probeSingleConnection } from "../lib/tauri";
+import { connectToProfile, getAppVersion, probeSingleConnection } from "../lib/tauri";
 import type { AppConfig, ConnectionProfile, ConnectionStatus } from "../types/config";
 import { AboutSettings } from "./AboutSettings";
 import { ConnectionList } from "./ConnectionList";
@@ -36,6 +36,23 @@ export function SettingsView({
 }: SettingsViewProps) {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<SettingsTab>(getInitialSettingsTab);
+  const [appVersion, setAppVersion] = useState("0.2.0");
+
+  useEffect(() => {
+    let active = true;
+    void getAppVersion()
+      .then((value) => {
+        if (active && value) {
+          setAppVersion(value);
+        }
+      })
+      .catch(() => {
+        // Keep fallback version when running outside Tauri.
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleConnectionsChange = (connections: ConnectionProfile[]) => {
     void onSaveConfig({ ...config, connections });
@@ -67,9 +84,12 @@ export function SettingsView({
             </svg>
           </div>
           <div>
-            <h1 className="settings-title">
-              {t("app.name")} - {t("settings.title")}
-            </h1>
+            <div className="settings-title-row">
+              <h1 className="settings-title">
+                {t("app.name")} - {t("settings.title")}
+              </h1>
+              <span className="version-pill">v{appVersion}</span>
+            </div>
             <p className="settings-subtitle">{t("app.subtitle")}</p>
           </div>
         </div>
@@ -130,7 +150,9 @@ export function SettingsView({
           <GeneralSettings config={config} onUpdateConfig={handleGeneralUpdate} />
         )}
 
-        {activeTab === "about" && <AboutSettings status={status} />}
+        {activeTab === "about" && (
+          <AboutSettings config={config} status={status} onUpdateConfig={handleGeneralUpdate} />
+        )}
       </main>
     </div>
   );

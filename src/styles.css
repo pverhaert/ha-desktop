@@ -925,8 +925,8 @@ select:focus-visible {
   justify-content: space-between;
   min-height: 100vh;
   padding: 20px 22px 16px;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--bg-app);
+  color: var(--text-primary);
 }
 
 .tray-notice-body {
@@ -952,7 +952,7 @@ select:focus-visible {
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .tray-notice-checkbox {
@@ -960,7 +960,7 @@ select:focus-visible {
   align-items: center;
   gap: 8px;
   font-size: 13px;
-  color: var(--text);
+  color: var(--text-primary);
   cursor: pointer;
   user-select: none;
 }
@@ -976,10 +976,28 @@ select:focus-visible {
   display: flex;
   justify-content: flex-end;
   padding-top: 12px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-subtle);
 }
 
-/* Auto-updater panel in About tab */
+/* Settings header version badge and Auto-updater panel */
+.settings-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.version-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--border-subtle);
+}
+
 .about-version-actions {
   display: flex;
   align-items: center;
@@ -990,10 +1008,26 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  margin: 10px 0;
   padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.update-panel--up_to_date {
+  background: var(--success-soft);
+  border-color: var(--success);
+}
+
+.update-panel--available {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.update-panel--not_configured {
+  background: var(--warning-soft);
+  border-color: var(--warning);
 }
 
 .update-panel-header {
@@ -1003,18 +1037,25 @@ select:focus-visible {
   gap: 12px;
 }
 
+.update-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .update-notes {
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   white-space: pre-wrap;
 }
 
 .update-status-text {
   margin: 0;
   font-size: 13px;
-  color: var(--text-muted);
+  color: var(--text-primary);
 }
 
 .update-progress {
@@ -1027,7 +1068,7 @@ select:focus-visible {
   flex: 1;
   height: 8px;
   border-radius: 999px;
-  background: var(--border);
+  background: var(--border-subtle);
   overflow: hidden;
 }
 
@@ -1040,5 +1081,5 @@ select:focus-visible {
 .update-progress-label {
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }

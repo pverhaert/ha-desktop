@@ -35,6 +35,7 @@ pub struct AppConfig {
     pub minimize_to_tray: bool,
     pub show_tray_close_notice: bool,
     pub auto_check_updates: bool,
+    pub auto_install_updates: bool,
     pub allow_invalid_certs: bool,
 }
 
@@ -50,6 +51,7 @@ impl Default for AppConfig {
             minimize_to_tray: true,
             show_tray_close_notice: true,
             auto_check_updates: true,
+            auto_install_updates: false,
             allow_invalid_certs: false,
         }
     }
@@ -147,6 +149,7 @@ mod tests {
         assert_eq!(value["minimizeToTray"], true);
         assert_eq!(value["showTrayCloseNotice"], true);
         assert_eq!(value["autoCheckUpdates"], true);
+        assert_eq!(value["autoInstallUpdates"], false);
         assert_eq!(value["allowInvalidCerts"], false);
         assert!(value["connections"].is_array());
     }
@@ -168,6 +171,7 @@ mod tests {
             minimize_to_tray: true,
             show_tray_close_notice: true,
             auto_check_updates: true,
+            auto_install_updates: false,
             allow_invalid_certs: false,
         };
 
@@ -208,6 +212,7 @@ mod tests {
             minimize_to_tray: false,
             show_tray_close_notice: false,
             auto_check_updates: false,
+            auto_install_updates: true,
             allow_invalid_certs: true,
         };
 

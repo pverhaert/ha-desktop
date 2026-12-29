@@ -5,3 +5,4 @@ src-tauri/gen/
 builds/
 .DS_Store
 *.log
+_SECRETS.md

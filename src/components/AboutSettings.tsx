@@ -7,12 +7,19 @@ import {
   onUpdateDownloadProgress,
   openExternalUrl,
 } from "../lib/tauri";
-import type { ConnectionStatus, UpdateCheckResult, UpdateDownloadProgress } from "../types/config";
+import type {
+  AppConfig,
+  ConnectionStatus,
+  UpdateCheckResult,
+  UpdateDownloadProgress,
+} from "../types/config";
 
 const GITHUB_REPO_URL = "https://github.com/pverhaert/ha-desktop";
 
 export interface AboutSettingsProps {
+  config: AppConfig;
   status: ConnectionStatus;
+  onUpdateConfig: (patch: Partial<AppConfig>) => void;
 }
 
 function shouldAutoCheckUpdate(): boolean {
@@ -22,12 +29,13 @@ function shouldAutoCheckUpdate(): boolean {
   return new URLSearchParams(window.location.search).get("checkUpdate") === "1";
 }
 
-export function AboutSettings({ status }: AboutSettingsProps) {
+export function AboutSettings({ config, status, onUpdateConfig }: AboutSettingsProps) {
   const { t } = useI18n();
-  const [version, setVersion] = useState("0.1.0");
+  const [version, setVersion] = useState("0.2.0");
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [installingUpdate, setInstallingUpdate] = useState(false);
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [checkedAtLabel, setCheckedAtLabel] = useState<string | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [downloadProgress, setDownloadProgress] = useState<UpdateDownloadProgress | null>(null);
 
@@ -76,6 +84,13 @@ export function AboutSettings({ status }: AboutSettingsProps) {
     try {
       const result = await checkForUpdates();
       setUpdateResult(result);
+      setCheckedAtLabel(
+        new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        }),
+      );
     } catch (error) {
       setUpdateResult(null);
       setUpdateError(error instanceof Error ? error.message : String(error));
@@ -125,7 +140,7 @@ export function AboutSettings({ status }: AboutSettingsProps) {
         <div className="about-row">
           <span className="about-label">{t("about.versionLabel")}</span>
           <div className="about-version-actions">
-            <span className="about-value">v{version}</span>
+            <span className="version-pill">v{version}</span>
             <button
               type="button"
               className="btn btn-secondary btn-sm"
@@ -138,7 +153,11 @@ export function AboutSettings({ status }: AboutSettingsProps) {
         </div>
 
         {updateResult && (
-          <div className="update-panel">
+          <div
+            className={`update-panel update-panel--${updateResult.status}`}
+            role="status"
+            aria-live="polite"
+          >
             {updateResult.status === "available" && updateResult.version && (
               <>
                 <div className="update-panel-header">
@@ -176,7 +195,15 @@ export function AboutSettings({ status }: AboutSettingsProps) {
             )}
 
             {updateResult.status === "up_to_date" && (
-              <p className="update-status-text">{t("about.upToDateMessage")}</p>
+              <div className="update-status-row">
+                <span className="probe-badge probe-badge--reachable">
+                  {t("about.upToDateBadge")}
+                </span>
+                <p className="update-status-text">
+                  {t("about.upToDateMessage")} (v{updateResult.currentVersion || version})
+                  {checkedAtLabel ? ` - ${checkedAtLabel}` : ""}
+                </p>
+              </div>
             )}
 
             {updateResult.status === "not_configured" && (
@@ -190,6 +217,30 @@ export function AboutSettings({ status }: AboutSettingsProps) {
             {updateError}
           </div>
         )}
+
+        <div className="setting-row">
+          <div className="setting-info">
+            <label htmlFor="about-auto-install-updates" className="setting-label">
+              {t("general.autoInstallUpdatesLabel")}
+            </label>
+            <p className="setting-description">{t("general.autoInstallUpdatesDescription")}</p>
+          </div>
+          <label className="switch">
+            <input
+              id="about-auto-install-updates"
+              type="checkbox"
+              checked={config.autoCheckUpdates && config.autoInstallUpdates}
+              onChange={(event) => {
+                const enabled = event.target.checked;
+                onUpdateConfig({
+                  autoInstallUpdates: enabled,
+                  ...(enabled ? { autoCheckUpdates: true } : {}),
+                });
+              }}
+            />
+            <span className="switch-track" />
+          </label>
+        </div>
 
         <div className="about-row">
           <span className="about-label">{t("about.activeConnectionLabel")}</span>

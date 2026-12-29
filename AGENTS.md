@@ -11,6 +11,7 @@ Repository: `https://github.com/pverhaert/ha-desktop`
 3. **Dev Server Port**: The frontend dev server must always run on port `4589` with `strictPort: true`.
 4. **Build Outputs**: Production builds must generate both Windows NSIS (`.exe`) and MSI (`.msi`) installers and copy them into the `builds/` directory in the project root.
 5. **No Iframe Wrapper for Home Assistant**: Home Assistant must be loaded directly in the main Tauri webview (not inside an `<iframe>`) so authentication, cookies, WebSockets, and reverse proxies such as Cloudflare Access work reliably.
+6. **Always Update `CHANGELOG.md`**: Every feature, fix, localization update, or notable change must be recorded under `## [Unreleased]` in `CHANGELOG.md`. Every bullet line in `CHANGELOG.md` must start with a bracketed label such as `[feat]`, `[fix]`, `[i18n]`, `[docs]`, `[refactor]`, or `[chore]`.
 
 ## Tech Stack
 

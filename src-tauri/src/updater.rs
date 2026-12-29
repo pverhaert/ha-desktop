@@ -120,16 +120,17 @@ pub fn spawn_startup_update_check(app: AppHandle) {
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(Duration::from_secs(6)).await;
 
-        let auto_check = app
-            .state::<AppState>()
-            .config_snapshot()
-            .auto_check_updates;
-        if !auto_check || !is_updater_configured(&app) {
+        let cfg = app.state::<AppState>().config_snapshot();
+        if !cfg.auto_check_updates || !is_updater_configured(&app) {
             return;
         }
 
         if let Ok(result) = check_for_updates(&app).await {
             if result.status == "available" {
+                if cfg.auto_install_updates {
+                    let _ = install_update(&app).await;
+                    return;
+                }
                 let handle = app.clone();
                 let _ = tauri::async_runtime::spawn_blocking(move || {
                     let _ = windows::open_settings_window_query(

@@ -8,9 +8,11 @@ pub mod windows;
 
 use std::time::Duration;
 
-use tauri::{AppHandle, Emitter, Manager, State, WindowEvent};
+use tauri::webview::NewWindowResponse;
+use tauri::{AppHandle, Emitter, Manager, State, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 use tauri_plugin_opener::OpenerExt;
+use tauri_plugin_window_state::StateFlags;
 
 use crate::config::AppConfig;
 use crate::connection::{AppState, ConnectionStatus, ProbeResult, EVENT_CONFIG_UPDATED};
@@ -142,7 +144,11 @@ pub fn run() {
             windows::show_main_window(app);
             tray::update_tray(app);
         }))
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(StateFlags::all() - StateFlags::FULLSCREEN)
+                .build(),
+        )
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
             Some(vec![]),
@@ -224,6 +230,42 @@ pub fn run() {
             let handle = app.handle().clone();
             let loaded_config = config::load_config(&handle);
             app.manage(AppState::new(loaded_config));
+
+            if let Some(window_cfg) = app.config().app.windows.first() {
+                let new_win_opener = handle.clone();
+                let nav_opener = handle.clone();
+                let _main_window = WebviewWindowBuilder::from_config(app, window_cfg)?
+                    .initialization_script(windows::MAIN_WEBVIEW_INIT_SCRIPT)
+                    .on_navigation(move |url| {
+                        if url.scheme() == windows::EXTERNAL_OPEN_SCHEME {
+                            if let Some((_, target)) =
+                                url.query_pairs().find(|(k, _)| k == "url")
+                            {
+                                let target_str = target.into_owned();
+                                if target_str.starts_with("http://")
+                                    || target_str.starts_with("https://")
+                                    || target_str.starts_with("mailto:")
+                                {
+                                    let _ = nav_opener
+                                        .opener()
+                                        .open_url(&target_str, None::<&str>);
+                                }
+                            }
+                            return false;
+                        }
+                        true
+                    })
+                    .on_new_window(move |url, _features| {
+                        let scheme = url.scheme();
+                        if scheme == "http" || scheme == "https" || scheme == "mailto" {
+                            let _ = new_win_opener
+                                .opener()
+                                .open_url(url.as_str(), None::<&str>);
+                        }
+                        NewWindowResponse::Deny
+                    })
+                    .build()?;
+            }
 
             windows::capture_local_url(&handle);
             windows::update_app_menu(&handle);

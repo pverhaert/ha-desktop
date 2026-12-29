@@ -29,6 +29,315 @@ pub const MENU_ID_GITHUB: &str = "menu-github";
 pub const MENU_ID_ABOUT: &str = "menu-about";
 
 pub const GITHUB_REPO_URL: &str = "https://github.com/pverhaert/ha-desktop";
+pub const EXTERNAL_OPEN_SCHEME: &str = "ha-desktop-open";
+
+// Injected into the main webview:
+// 1. Opens external links (including inside Home Assistant Shadow DOM) and window.open() in the default Windows browser.
+// 2. Implements stable in-app viewport fullscreen for Element.requestFullscreen() (camera streams, video players)
+//    so WebView2 does not flash or exit fullscreen on Windows.
+pub const MAIN_WEBVIEW_INIT_SCRIPT: &str = r##"
+(function () {
+  if (window.__haDesktopPatched) return;
+  window.__haDesktopPatched = true;
+
+  // --- 1. External links -> default browser via Rust on_navigation ---
+  function isExternalHttpUrl(rawHref) {
+    if (!rawHref) return null;
+    try {
+      const resolved = new URL(rawHref, window.location.href);
+      if (resolved.protocol === "mailto:") return resolved.href;
+      if (resolved.protocol !== "http:" && resolved.protocol !== "https:") return null;
+      return resolved.href;
+    } catch {
+      return null;
+    }
+  }
+
+  function openInSystemBrowser(url) {
+    window.location.href = "ha-desktop-open://open?url=" + encodeURIComponent(url);
+  }
+
+  window.addEventListener(
+    "click",
+    function (event) {
+      if (event.defaultPrevented || event.button !== 0) return;
+      const path = typeof event.composedPath === "function" ? event.composedPath() : [event.target];
+      let anchor = null;
+      for (const node of path) {
+        if (node && node.tagName && node.tagName.toUpperCase() === "A" && node.getAttribute("href")) {
+          anchor = node;
+          break;
+        }
+      }
+      if (!anchor) return;
+
+      const rawHref = anchor.getAttribute("href");
+      const resolved = isExternalHttpUrl(rawHref);
+      if (!resolved) return;
+
+      const targetAttr = (anchor.getAttribute("target") || "").toLowerCase();
+      let isDifferentOrigin = false;
+      try {
+        isDifferentOrigin = new URL(resolved).origin !== window.location.origin;
+      } catch {
+        isDifferentOrigin = false;
+      }
+
+      if (targetAttr === "_blank" || isDifferentOrigin || resolved.startsWith("mailto:")) {
+        event.preventDefault();
+        event.stopPropagation();
+        openInSystemBrowser(resolved);
+      }
+    },
+    true
+  );
+
+  const originalOpen = window.open;
+  window.open = function (url, target, features) {
+    const resolved = isExternalHttpUrl(typeof url === "string" ? url : url ? String(url) : "");
+    if (resolved) {
+      openInSystemBrowser(resolved);
+      return null;
+    }
+    return originalOpen ? originalOpen.call(window, url, target, features) : null;
+  };
+
+  // --- 2. In-app viewport fullscreen (avoids WebView2 OS fullscreen flicker/exit) ---
+  let activeFsElement = null;
+  let savedStyles = [];
+  let closeBtn = null;
+
+  function saveAndSet(el, props) {
+    const prev = {};
+    for (const [prop, val] of Object.entries(props)) {
+      prev[prop] = [el.style.getPropertyValue(prop), el.style.getPropertyPriority(prop)];
+      el.style.setProperty(prop, val, "important");
+    }
+    savedStyles.push({ el, prev });
+  }
+
+  function dispatchFsChange(target) {
+    const ev = new Event("fullscreenchange", { bubbles: true, composed: true });
+    try {
+      if (target) target.dispatchEvent(ev);
+      document.dispatchEvent(new Event("fullscreenchange", { bubbles: true }));
+    } catch {
+      // Ignore event dispatch errors.
+    }
+  }
+
+  function removeCloseButton() {
+    if (closeBtn && closeBtn.parentNode) {
+      closeBtn.parentNode.removeChild(closeBtn);
+    }
+    closeBtn = null;
+  }
+
+  function addCloseButton() {
+    removeCloseButton();
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.setAttribute("aria-label", "Exit fullscreen");
+    btn.textContent = "X";
+    btn.style.cssText = [
+      "position:fixed",
+      "top:14px",
+      "right:14px",
+      "z-index:2147483647",
+      "width:36px",
+      "height:36px",
+      "border-radius:999px",
+      "border:1px solid rgba(255,255,255,0.35)",
+      "background:rgba(15,23,42,0.72)",
+      "color:#ffffff",
+      "font:600 15px/1 system-ui,sans-serif",
+      "cursor:pointer",
+      "display:flex",
+      "align-items:center",
+      "justify-content:center",
+      "box-shadow:0 4px 12px rgba(0,0,0,0.4)",
+      "opacity:0.75",
+      "transition:opacity 150ms ease"
+    ].join(";");
+    btn.addEventListener("mouseenter", function () { btn.style.opacity = "1"; });
+    btn.addEventListener("mouseleave", function () { btn.style.opacity = "0.75"; });
+    btn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      exitInAppFullscreen();
+    });
+    document.body.appendChild(btn);
+    closeBtn = btn;
+  }
+
+  function exitInAppFullscreen() {
+    const prevEl = activeFsElement;
+    if (!prevEl) return Promise.resolve();
+    activeFsElement = null;
+    removeCloseButton();
+    for (let i = savedStyles.length - 1; i >= 0; i--) {
+      const { el, prev } = savedStyles[i];
+      for (const [prop, [val, prio]] of Object.entries(prev)) {
+        if (val) {
+          el.style.setProperty(prop, val, prio);
+        } else {
+          el.style.removeProperty(prop);
+        }
+      }
+    }
+    savedStyles = [];
+    dispatchFsChange(prevEl);
+    return Promise.resolve();
+  }
+
+  function enterInAppFullscreen(el) {
+    if (!el || !(el instanceof Element)) return Promise.resolve();
+    if (activeFsElement === el) return Promise.resolve();
+    if (activeFsElement) {
+      exitInAppFullscreen();
+    }
+
+    activeFsElement = el;
+
+    // Walk up the composed tree (crossing Shadow DOM boundaries) to remove any
+    // containing-block or clipping properties (including backdrop-filter on glass cards)
+    // that would trap or offset position:fixed.
+    let current = el.parentElement || (el.getRootNode && el.getRootNode().host) || null;
+    while (current && current !== document.documentElement) {
+      if (current instanceof HTMLElement) {
+        saveAndSet(current, {
+          transform: "none",
+          filter: "none",
+          "backdrop-filter": "none",
+          "-webkit-backdrop-filter": "none",
+          perspective: "none",
+          contain: "none",
+          "container-type": "normal",
+          "content-visibility": "visible",
+          "clip-path": "none",
+          mask: "none",
+          "-webkit-mask": "none",
+          isolation: "auto",
+          overflow: "visible",
+          "z-index": "2147483640",
+          "will-change": "auto"
+        });
+      }
+      current = current.parentElement || (current.getRootNode && current.getRootNode().host) || null;
+    }
+
+    if (document.body) {
+      saveAndSet(document.body, { overflow: "hidden" });
+    }
+
+    saveAndSet(el, {
+      position: "fixed",
+      top: "0",
+      left: "0",
+      right: "0",
+      bottom: "0",
+      width: "100vw",
+      height: "100vh",
+      "max-width": "100vw",
+      "max-height": "100vh",
+      "min-width": "0",
+      "min-height": "0",
+      "box-sizing": "border-box",
+      margin: "0",
+      padding: "0",
+      border: "none",
+      "border-radius": "0",
+      transform: "none",
+      "clip-path": "none",
+      "object-fit": "contain",
+      overflow: "hidden",
+      background: "#000000",
+      "z-index": "2147483646"
+    });
+
+    // Ensure nested media elements (including inside Shadow DOM) fit cleanly inside the viewport.
+    function fitNestedMedia(root) {
+      if (!root) return;
+      const nodes = root.querySelectorAll ? root.querySelectorAll("*") : [];
+      for (const node of nodes) {
+        const tag = node.tagName ? node.tagName.toUpperCase() : "";
+        if ((tag === "VIDEO" || tag === "IMG" || tag === "CANVAS") && node instanceof HTMLElement) {
+          saveAndSet(node, {
+            width: "100%",
+            height: "100%",
+            "max-width": "100vw",
+            "max-height": "100vh",
+            "object-fit": "contain",
+            background: "#000000"
+          });
+        }
+        if (node.shadowRoot) {
+          fitNestedMedia(node.shadowRoot);
+        }
+      }
+    }
+    fitNestedMedia(el);
+    if (el.shadowRoot) {
+      fitNestedMedia(el.shadowRoot);
+    }
+
+    addCloseButton();
+    dispatchFsChange(el);
+    return Promise.resolve();
+  }
+
+  Element.prototype.requestFullscreen = function () {
+    return enterInAppFullscreen(this);
+  };
+  if ("webkitRequestFullscreen" in Element.prototype) {
+    Element.prototype.webkitRequestFullscreen = function () {
+      return enterInAppFullscreen(this);
+    };
+  }
+  Document.prototype.exitFullscreen = function () {
+    return exitInAppFullscreen();
+  };
+  if ("webkitExitFullscreen" in Document.prototype) {
+    Document.prototype.webkitExitFullscreen = function () {
+      return exitInAppFullscreen();
+    };
+  }
+
+  try {
+    Object.defineProperty(Document.prototype, "fullscreenElement", {
+      configurable: true,
+      get: function () { return activeFsElement; }
+    });
+    Object.defineProperty(Document.prototype, "webkitFullscreenElement", {
+      configurable: true,
+      get: function () { return activeFsElement; }
+    });
+    if (typeof ShadowRoot !== "undefined") {
+      Object.defineProperty(ShadowRoot.prototype, "fullscreenElement", {
+        configurable: true,
+        get: function () {
+          if (!activeFsElement) return null;
+          return this.contains(activeFsElement) ? activeFsElement : null;
+        }
+      });
+    }
+  } catch {
+    // Ignore if browser locks property redefinition.
+  }
+
+  window.addEventListener(
+    "keydown",
+    function (event) {
+      if (event.key === "Escape" && activeFsElement) {
+        event.preventDefault();
+        event.stopPropagation();
+        exitInAppFullscreen();
+      }
+    },
+    true
+  );
+})();
+"##;
 
 // Stores zoom percentage (100 = 1.0x).
 static ZOOM_PERCENT: AtomicU32 = AtomicU32::new(100);
@@ -102,7 +411,13 @@ pub fn reset_zoom(app: &AppHandle) {
 pub fn toggle_fullscreen(app: &AppHandle) {
     if let Some(window) = app.get_webview_window(MAIN_WINDOW_LABEL) {
         let is_full = window.is_fullscreen().unwrap_or(false);
-        let _ = window.set_fullscreen(!is_full);
+        if is_full {
+            let _ = window.set_fullscreen(false);
+            let _ = window.show_menu();
+        } else {
+            let _ = window.hide_menu();
+            let _ = window.set_fullscreen(true);
+        }
     }
 }
 
@@ -400,8 +715,10 @@ pub fn update_app_menu(app: &AppHandle) {
     };
 
     // Help menu
+    let version = app.package_info().version.to_string();
+    let check_updates_label = format!("{} (v{})", strings.check_for_updates, version);
     let Ok(check_updates_item) =
-        MenuItemBuilder::with_id(MENU_ID_CHECK_UPDATES, strings.check_for_updates).build(app)
+        MenuItemBuilder::with_id(MENU_ID_CHECK_UPDATES, check_updates_label).build(app)
     else {
         return;
     };

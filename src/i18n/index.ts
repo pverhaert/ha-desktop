@@ -1,8 +1,14 @@
 import { createContext, createElement, useContext, useMemo, type ReactNode } from "react";
+import da from "./locales/da.json";
 import de from "./locales/de.json";
 import en from "./locales/en.json";
+import es from "./locales/es.json";
 import fr from "./locales/fr.json";
+import it from "./locales/it.json";
 import nl from "./locales/nl.json";
+import pl from "./locales/pl.json";
+import pt from "./locales/pt.json";
+import sv from "./locales/sv.json";
 
 export type TranslationTree = typeof en;
 
@@ -19,6 +25,12 @@ export const SUPPORTED_LOCALES: readonly LocaleDefinition[] = [
   { code: "nl", nativeName: "Nederlands", translations: nl },
   { code: "fr", nativeName: "Francais", translations: fr },
   { code: "de", nativeName: "Deutsch", translations: de },
+  { code: "es", nativeName: "Espanol", translations: es },
+  { code: "it", nativeName: "Italiano", translations: it },
+  { code: "pt", nativeName: "Portugues", translations: pt },
+  { code: "pl", nativeName: "Polski", translations: pl },
+  { code: "sv", nativeName: "Svenska", translations: sv },
+  { code: "da", nativeName: "Dansk", translations: da },
 ];
 
 const LOCALE_MAP = new Map<string, LocaleDefinition>(

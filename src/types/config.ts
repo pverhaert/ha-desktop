@@ -15,6 +15,7 @@ export interface AppConfig {
   minimizeToTray: boolean;
   showTrayCloseNotice: boolean;
   autoCheckUpdates: boolean;
+  autoInstallUpdates: boolean;
   allowInvalidCerts: boolean;
 }
 
@@ -70,5 +71,6 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   minimizeToTray: true,
   showTrayCloseNotice: true,
   autoCheckUpdates: true,
+  autoInstallUpdates: false,
   allowInvalidCerts: false,
 };

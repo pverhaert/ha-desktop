@@ -144,6 +144,180 @@ const DE: BackendStrings = BackendStrings {
     about: "Ueber HA Desktop",
 };
 
+const ES: BackendStrings = BackendStrings {
+    show_window: "Mostrar ventana",
+    hide_window: "Ocultar ventana",
+    active_prefix: "Activo",
+    not_connected: "No conectado",
+    connecting: "Conectando...",
+    switch_connection: "Cambiar conexion",
+    auto_failover: "Automatico (Failover)",
+    recheck_connections: "Volver a comprobar conexiones",
+    settings: "Configuracion...",
+    logout: "Cerrar sesion / Cambiar usuario",
+    minimize_to_tray: "Minimizar a la bandeja del sistema",
+    quit: "Salir",
+    settings_window_title: "HA Desktop - Configuracion",
+    tray_notice_window_title: "HA Desktop - Bandeja del sistema",
+    menu_file: "Archivo",
+    menu_connection: "Conexion",
+    menu_view: "Ver",
+    menu_help: "Ayuda",
+    reload: "Recargar",
+    zoom_in: "Acercar",
+    zoom_out: "Alejar",
+    zoom_reset: "Tamano real",
+    fullscreen: "Pantalla completa",
+    check_for_updates: "Buscar actualizaciones...",
+    github_repo: "Repositorio de GitHub",
+    about: "Acerca de HA Desktop",
+};
+
+const IT: BackendStrings = BackendStrings {
+    show_window: "Mostra finestra",
+    hide_window: "Nascondi finestra",
+    active_prefix: "Attivo",
+    not_connected: "Non connesso",
+    connecting: "Connessione...",
+    switch_connection: "Cambia connessione",
+    auto_failover: "Automatico (Failover)",
+    recheck_connections: "Ricontrolla connessioni",
+    settings: "Impostazioni...",
+    logout: "Disconnetti / Cambia utente",
+    minimize_to_tray: "Riduci nell'area di notifica",
+    quit: "Esci",
+    settings_window_title: "HA Desktop - Impostazioni",
+    tray_notice_window_title: "HA Desktop - Area di notifica",
+    menu_file: "File",
+    menu_connection: "Connessione",
+    menu_view: "Visualizza",
+    menu_help: "Aiuto",
+    reload: "Ricarica",
+    zoom_in: "Ingrandisci",
+    zoom_out: "Riduci",
+    zoom_reset: "Dimensioni reali",
+    fullscreen: "Schermo intero",
+    check_for_updates: "Verifica aggiornamenti...",
+    github_repo: "Repository GitHub",
+    about: "Informazioni su HA Desktop",
+};
+
+const PT: BackendStrings = BackendStrings {
+    show_window: "Mostrar janela",
+    hide_window: "Ocultar janela",
+    active_prefix: "Ativo",
+    not_connected: "Nao conectado",
+    connecting: "Conectando...",
+    switch_connection: "Trocar conexao",
+    auto_failover: "Automatico (Failover)",
+    recheck_connections: "Verificar conexoes novamente",
+    settings: "Configuracoes...",
+    logout: "Sair / Trocar usuario",
+    minimize_to_tray: "Minimizar para a bandeja do sistema",
+    quit: "Sair",
+    settings_window_title: "HA Desktop - Configuracoes",
+    tray_notice_window_title: "HA Desktop - Bandeja do sistema",
+    menu_file: "Arquivo",
+    menu_connection: "Conexao",
+    menu_view: "Exibir",
+    menu_help: "Ajuda",
+    reload: "Recarregar",
+    zoom_in: "Aumentar zoom",
+    zoom_out: "Diminuir zoom",
+    zoom_reset: "Tamanho real",
+    fullscreen: "Tela cheia",
+    check_for_updates: "Verificar atualizacoes...",
+    github_repo: "Repositorio GitHub",
+    about: "Sobre o HA Desktop",
+};
+
+const PL: BackendStrings = BackendStrings {
+    show_window: "Pokaz okno",
+    hide_window: "Ukryj okno",
+    active_prefix: "Aktywne",
+    not_connected: "Nie polaczono",
+    connecting: "Laczenie...",
+    switch_connection: "Przelacz polaczenie",
+    auto_failover: "Automatycznie (Failover)",
+    recheck_connections: "Sprawdz polaczenia ponownie",
+    settings: "Ustawienia...",
+    logout: "Wyloguj / Zmien uzytkownika",
+    minimize_to_tray: "Minimalizuj do zasobnika",
+    quit: "Zakoncz",
+    settings_window_title: "HA Desktop - Ustawienia",
+    tray_notice_window_title: "HA Desktop - Zasobnik systemowy",
+    menu_file: "Plik",
+    menu_connection: "Polaczenie",
+    menu_view: "Widok",
+    menu_help: "Pomoc",
+    reload: "Odswiez",
+    zoom_in: "Powieksz",
+    zoom_out: "Pomniejsz",
+    zoom_reset: "Rozmiar domyslny",
+    fullscreen: "Pelny ekran",
+    check_for_updates: "Sprawdz aktualizacje...",
+    github_repo: "Repozytorium GitHub",
+    about: "O HA Desktop",
+};
+
+const SV: BackendStrings = BackendStrings {
+    show_window: "Visa fonster",
+    hide_window: "Dolj fonster",
+    active_prefix: "Aktiv",
+    not_connected: "Inte ansluten",
+    connecting: "Ansluter...",
+    switch_connection: "Byt anslutning",
+    auto_failover: "Automatisk (Failover)",
+    recheck_connections: "Kontrollera anslutningar igen",
+    settings: "Installningar...",
+    logout: "Logga ut / Byt anvandare",
+    minimize_to_tray: "Minimera till systemfaltet",
+    quit: "Avsluta",
+    settings_window_title: "HA Desktop - Installningar",
+    tray_notice_window_title: "HA Desktop - Systemfaltet",
+    menu_file: "Arkiv",
+    menu_connection: "Anslutning",
+    menu_view: "Visa",
+    menu_help: "Hjalp",
+    reload: "Ladda om",
+    zoom_in: "Zooma in",
+    zoom_out: "Zooma ut",
+    zoom_reset: "Verklig storlek",
+    fullscreen: "Helskarm",
+    check_for_updates: "Sok efter uppdateringar...",
+    github_repo: "GitHub-arkiv",
+    about: "Om HA Desktop",
+};
+
+const DA: BackendStrings = BackendStrings {
+    show_window: "Vis vindue",
+    hide_window: "Skjul vindue",
+    active_prefix: "Aktiv",
+    not_connected: "Ikke forbundet",
+    connecting: "Forbinder...",
+    switch_connection: "Skift forbindelse",
+    auto_failover: "Automatisk (Failover)",
+    recheck_connections: "Tjek forbindelser igen",
+    settings: "Indstillinger...",
+    logout: "Log ud / Skift bruger",
+    minimize_to_tray: "Minimer til systembakken",
+    quit: "Afslut",
+    settings_window_title: "HA Desktop - Indstillinger",
+    tray_notice_window_title: "HA Desktop - Systembakke",
+    menu_file: "Filer",
+    menu_connection: "Forbindelse",
+    menu_view: "Vis",
+    menu_help: "Hjaelp",
+    reload: "Genindlaes",
+    zoom_in: "Zoom ind",
+    zoom_out: "Zoom ud",
+    zoom_reset: "Faktisk storrelse",
+    fullscreen: "Fuld skaerm",
+    check_for_updates: "Sog efter opdateringer...",
+    github_repo: "GitHub-arkiv",
+    about: "Om HA Desktop",
+};
+
 pub fn get_strings(language: &str) -> &'static BackendStrings {
     let normalized = language.trim().to_ascii_lowercase();
     let code = normalized.split(['-', '_']).next().unwrap_or("en");
@@ -151,6 +325,12 @@ pub fn get_strings(language: &str) -> &'static BackendStrings {
         "nl" => &NL,
         "fr" => &FR,
         "de" => &DE,
+        "es" => &ES,
+        "it" => &IT,
+        "pt" => &PT,
+        "pl" => &PL,
+        "sv" => &SV,
+        "da" => &DA,
         _ => &EN,
     }
 }
@@ -166,7 +346,13 @@ mod tests {
         assert_eq!(get_strings("nl-BE").settings, "Instellingen...");
         assert_eq!(get_strings("fr").quit, "Quitter");
         assert_eq!(get_strings("de").quit, "Beenden");
-        assert_eq!(get_strings("es").settings, "Settings...");
+        assert_eq!(get_strings("es").settings, "Configuracion...");
+        assert_eq!(get_strings("it").settings, "Impostazioni...");
+        assert_eq!(get_strings("pt-BR").settings, "Configuracoes...");
+        assert_eq!(get_strings("pl").settings, "Ustawienia...");
+        assert_eq!(get_strings("sv").settings, "Installningar...");
+        assert_eq!(get_strings("da").settings, "Indstillinger...");
+        assert_eq!(get_strings("ja").settings, "Settings...");
         assert_eq!(get_strings("").settings, "Settings...");
     }
 }
