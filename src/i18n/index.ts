@@ -10,7 +10,7 @@ import pl from "./locales/pl.json";
 import pt from "./locales/pt.json";
 import sv from "./locales/sv.json";
 
-export type TranslationTree = typeof en;
+type TranslationTree = typeof en;
 
 export interface LocaleDefinition {
   code: string;

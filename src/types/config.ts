@@ -3,13 +3,47 @@ export interface ConnectionProfile {
   name: string;
   url: string;
   enabled: boolean;
+  timeoutMs?: number | null;
+  startPath?: string | null;
+  wolMac?: string | null;
+  wolBroadcast?: string | null;
+  wolAutoWake?: boolean;
 }
+
+export interface ShortcutConfig {
+  openSettings: string;
+  recheckConnections: string;
+  logout: string;
+  reload: string;
+  zoomIn: string;
+  zoomOut: string;
+  zoomReset: string;
+  alwaysOnTop: string;
+  miniMode: string;
+  fullscreen: string;
+  quit: string;
+}
+
+export const DEFAULT_SHORTCUTS: ShortcutConfig = {
+  openSettings: "Ctrl+,",
+  recheckConnections: "Ctrl+Shift+R",
+  logout: "Ctrl+Shift+L",
+  reload: "F5",
+  zoomIn: "Ctrl++",
+  zoomOut: "Ctrl+-",
+  zoomReset: "Ctrl+0",
+  alwaysOnTop: "Ctrl+Shift+T",
+  miniMode: "Ctrl+Shift+M",
+  fullscreen: "F11",
+  quit: "Ctrl+Q",
+};
 
 export interface AppConfig {
   connections: ConnectionProfile[];
   language: string;
   timeoutMs: number;
   autoReconnect: boolean;
+  networkAwareSwitching: boolean;
   reconnectIntervalSec: number;
   preferHigherPriority: boolean;
   minimizeToTray: boolean;
@@ -17,6 +51,27 @@ export interface AppConfig {
   autoCheckUpdates: boolean;
   autoInstallUpdates: boolean;
   allowInvalidCerts: boolean;
+  alwaysOnTop: boolean;
+  zoomPercent: number;
+  globalToggleShortcut?: string | null;
+  shortcuts: ShortcutConfig;
+  customCss: string;
+}
+
+interface LogEntry {
+  timestampMs: number;
+  level: string;
+  category: string;
+  message: string;
+}
+
+export interface DiagnosticsInfo {
+  appVersion: string;
+  os: string;
+  arch: string;
+  configPath: string;
+  connectionStatus: ConnectionStatus;
+  logs: LogEntry[];
 }
 
 export interface ProbeResult {
@@ -24,9 +79,11 @@ export interface ProbeResult {
   statusCode?: number | null;
   latencyMs?: number | null;
   error?: string | null;
+  errorCode?: string | null;
+  suggestedUrl?: string | null;
 }
 
-export type ProbeProgressState = "checking" | "reachable" | "unreachable";
+type ProbeProgressState = "checking" | "reachable" | "unreachable";
 
 export interface ConnectionProbeProgress {
   profileId: string;
@@ -37,7 +94,7 @@ export interface ConnectionProbeProgress {
   error?: string | null;
 }
 
-export type ConnectionState = "idle" | "connecting" | "connected" | "failed";
+type ConnectionState = "idle" | "connecting" | "connected" | "failed";
 
 export interface ConnectionStatus {
   state: ConnectionState;
@@ -66,6 +123,7 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   language: "en",
   timeoutMs: 3000,
   autoReconnect: true,
+  networkAwareSwitching: true,
   reconnectIntervalSec: 60,
   preferHigherPriority: true,
   minimizeToTray: true,
@@ -73,4 +131,9 @@ export const DEFAULT_APP_CONFIG: AppConfig = {
   autoCheckUpdates: true,
   autoInstallUpdates: false,
   allowInvalidCerts: false,
+  alwaysOnTop: false,
+  zoomPercent: 100,
+  globalToggleShortcut: null,
+  shortcuts: { ...DEFAULT_SHORTCUTS },
+  customCss: "",
 };

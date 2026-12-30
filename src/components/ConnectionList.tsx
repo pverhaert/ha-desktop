@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useI18n } from "../i18n";
 import { moveItemDown, moveItemUp, reorderItems } from "../lib/reorder";
+import { sendWol } from "../lib/tauri";
 import type { ConnectionProfile, ProbeResult } from "../types/config";
 import { ConnectionModal } from "./ConnectionModal";
 
@@ -30,6 +31,7 @@ export function ConnectionList({
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const [testStates, setTestStates] = useState<Record<string, TestState>>({});
+  const [wolStates, setWolStates] = useState<Record<string, string>>({});
   const [connectingId, setConnectingId] = useState<string | null>(null);
 
   const handleOpenAdd = () => {
@@ -99,6 +101,33 @@ export function ConnectionList({
       await onConnectProfile(profileId);
     } finally {
       setConnectingId(null);
+    }
+  };
+
+  const handleApplySuggestedUrl = (profileId: string, suggestedUrl: string) => {
+    onChangeConnections(
+      connections.map((item) => (item.id === profileId ? { ...item, url: suggestedUrl } : item)),
+    );
+    setTestStates((prev) => {
+      const next = { ...prev };
+      delete next[profileId];
+      return next;
+    });
+  };
+
+  const handleSendWol = async (profile: ConnectionProfile) => {
+    if (!profile.wolMac) {
+      return;
+    }
+    setWolStates((prev) => ({ ...prev, [profile.id]: t("connections.wolSending") }));
+    try {
+      await sendWol(profile.wolMac, profile.wolBroadcast);
+      setWolStates((prev) => ({ ...prev, [profile.id]: t("connections.wolSent") }));
+    } catch (error) {
+      setWolStates((prev) => ({
+        ...prev,
+        [profile.id]: error instanceof Error ? error.message : String(error),
+      }));
     }
   };
 
@@ -222,7 +251,11 @@ export function ConnectionList({
                           </span>
                         )}
                       </div>
-                      <div className="connection-url">{profile.url}</div>
+                      <div className="connection-url">
+                        {profile.url}
+                        {profile.startPath ? ` (${profile.startPath})` : ""}
+                        {typeof profile.timeoutMs === "number" ? ` [${profile.timeoutMs} ms]` : ""}
+                      </div>
                     </div>
                   </div>
 
@@ -257,12 +290,46 @@ export function ConnectionList({
                           : t("connections.testUnreachable")}
                       </span>
                     )}
-                    {testState?.result && !testState.result.reachable && testState.result.error && (
-                      <span className="test-error-text">{testState.result.error}</span>
+                    {testState?.result && !testState.result.reachable && (
+                      <div className="probe-diagnosis">
+                        <span className="probe-diagnosis-hint">
+                          {t(`connections.errors.${testState.result.errorCode ?? "unknown"}`)}
+                        </span>
+                        {testState.result.suggestedUrl && (
+                          <div className="probe-suggestion">
+                            <span>
+                              {t("connections.suggestedUrlNotice", {
+                                url: testState.result.suggestedUrl,
+                              })}
+                            </span>
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() =>
+                                handleApplySuggestedUrl(profile.id, testState.result!.suggestedUrl!)
+                              }
+                            >
+                              {t("connections.useSuggestedUrlButton")}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {wolStates[profile.id] && (
+                      <span className="badge badge--muted">{wolStates[profile.id]}</span>
                     )}
                   </div>
 
                   <div className="connection-actions">
+                    {profile.wolMac && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => void handleSendWol(profile)}
+                      >
+                        {t("connections.wolButton")}
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"

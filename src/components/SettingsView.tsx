@@ -4,9 +4,11 @@ import { connectToProfile, getAppVersion, probeSingleConnection } from "../lib/t
 import type { AppConfig, ConnectionProfile, ConnectionStatus } from "../types/config";
 import { AboutSettings } from "./AboutSettings";
 import { ConnectionList } from "./ConnectionList";
+import { DiagnosticsSettings } from "./DiagnosticsSettings";
 import { GeneralSettings } from "./GeneralSettings";
+import { ShortcutsSettings } from "./ShortcutsSettings";
 
-type SettingsTab = "connections" | "general" | "about";
+type SettingsTab = "connections" | "general" | "diagnostics" | "shortcuts" | "about";
 
 export interface SettingsViewProps {
   config: AppConfig;
@@ -21,7 +23,13 @@ function getInitialSettingsTab(): SettingsTab {
     return "connections";
   }
   const tab = new URLSearchParams(window.location.search).get("tab");
-  if (tab === "general" || tab === "about" || tab === "connections") {
+  if (
+    tab === "general" ||
+    tab === "diagnostics" ||
+    tab === "shortcuts" ||
+    tab === "about" ||
+    tab === "connections"
+  ) {
     return tab;
   }
   return "connections";
@@ -36,7 +44,7 @@ export function SettingsView({
 }: SettingsViewProps) {
   const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<SettingsTab>(getInitialSettingsTab);
-  const [appVersion, setAppVersion] = useState("0.2.0");
+  const [appVersion, setAppVersion] = useState("0.3.0");
 
   useEffect(() => {
     let active = true;
@@ -63,7 +71,11 @@ export function SettingsView({
   };
 
   const handleTestConnection = (profile: ConnectionProfile) => {
-    return probeSingleConnection(profile.url, config.timeoutMs, config.allowInvalidCerts);
+    return probeSingleConnection(
+      profile.url,
+      profile.timeoutMs ?? config.timeoutMs,
+      config.allowInvalidCerts,
+    );
   };
 
   const handleConnectProfile = async (profileId: string) => {
@@ -127,6 +139,24 @@ export function SettingsView({
         <button
           type="button"
           role="tab"
+          aria-selected={activeTab === "diagnostics"}
+          className={`tab-btn${activeTab === "diagnostics" ? " tab-btn--active" : ""}`}
+          onClick={() => setActiveTab("diagnostics")}
+        >
+          {t("settings.tabs.diagnostics")}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "shortcuts"}
+          className={`tab-btn${activeTab === "shortcuts" ? " tab-btn--active" : ""}`}
+          onClick={() => setActiveTab("shortcuts")}
+        >
+          {t("settings.tabs.shortcuts")}
+        </button>
+        <button
+          type="button"
+          role="tab"
           aria-selected={activeTab === "about"}
           className={`tab-btn${activeTab === "about" ? " tab-btn--active" : ""}`}
           onClick={() => setActiveTab("about")}
@@ -148,6 +178,12 @@ export function SettingsView({
 
         {activeTab === "general" && (
           <GeneralSettings config={config} onUpdateConfig={handleGeneralUpdate} />
+        )}
+
+        {activeTab === "diagnostics" && <DiagnosticsSettings />}
+
+        {activeTab === "shortcuts" && (
+          <ShortcutsSettings config={config} onUpdateConfig={handleGeneralUpdate} />
         )}
 
         {activeTab === "about" && (

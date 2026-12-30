@@ -5,9 +5,11 @@
   "windows": ["main", "settings", "tray-notice"],
   "permissions": [
     "core:default",
+    "core:webview:allow-set-webview-zoom",
     "opener:default",
     "autostart:default",
     "window-state:default",
-    "updater:default"
+    "updater:default",
+    "global-shortcut:default"
   ]
 }

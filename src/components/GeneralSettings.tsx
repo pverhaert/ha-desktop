@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { SUPPORTED_LOCALES, useI18n } from "../i18n";
 import { getAutostartEnabled, setAutostartEnabled } from "../lib/tauri";
-import type { AppConfig } from "../types/config";
+import { DEFAULT_APP_CONFIG, type AppConfig } from "../types/config";
 
 export interface GeneralSettingsProps {
   config: AppConfig;
@@ -22,6 +22,9 @@ export function GeneralSettings({ config, onUpdateConfig }: GeneralSettingsProps
   const [autostartError, setAutostartError] = useState<string | null>(null);
   const [timeoutInput, setTimeoutInput] = useState(String(config.timeoutMs));
   const [intervalInput, setIntervalInput] = useState(String(config.reconnectIntervalSec));
+  const [customCssInput, setCustomCssInput] = useState(config.customCss ?? "");
+  const [importMessage, setImportMessage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setTimeoutInput(String(config.timeoutMs));
@@ -30,6 +33,10 @@ export function GeneralSettings({ config, onUpdateConfig }: GeneralSettingsProps
   useEffect(() => {
     setIntervalInput(String(config.reconnectIntervalSec));
   }, [config.reconnectIntervalSec]);
+
+  useEffect(() => {
+    setCustomCssInput(config.customCss ?? "");
+  }, [config.customCss]);
 
   useEffect(() => {
     let active = true;
@@ -77,6 +84,39 @@ export function GeneralSettings({ config, onUpdateConfig }: GeneralSettingsProps
     setIntervalInput(String(parsed));
     if (parsed !== config.reconnectIntervalSec) {
       onUpdateConfig({ reconnectIntervalSec: parsed });
+    }
+  };
+
+  const handleExportSettings = () => {
+    const blob = new Blob([JSON.stringify(config, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "ha-desktop-config.json";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as Partial<AppConfig>;
+      if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.connections)) {
+        setImportMessage(t("general.importError"));
+        return;
+      }
+      onUpdateConfig({
+        ...DEFAULT_APP_CONFIG,
+        ...parsed,
+      });
+      setImportMessage(t("general.importSuccess"));
+    } catch {
+      setImportMessage(t("general.importError"));
     }
   };
 
@@ -149,6 +189,24 @@ export function GeneralSettings({ config, onUpdateConfig }: GeneralSettingsProps
               type="checkbox"
               checked={config.autoReconnect}
               onChange={(event) => onUpdateConfig({ autoReconnect: event.target.checked })}
+            />
+            <span className="switch-track" />
+          </label>
+        </div>
+
+        <div className="setting-row">
+          <div className="setting-info">
+            <label htmlFor="setting-network-aware" className="setting-label">
+              {t("general.networkAwareLabel")}
+            </label>
+            <p className="setting-description">{t("general.networkAwareDescription")}</p>
+          </div>
+          <label className="switch">
+            <input
+              id="setting-network-aware"
+              type="checkbox"
+              checked={config.networkAwareSwitching}
+              onChange={(event) => onUpdateConfig({ networkAwareSwitching: event.target.checked })}
             />
             <span className="switch-track" />
           </label>
@@ -258,36 +316,17 @@ export function GeneralSettings({ config, onUpdateConfig }: GeneralSettingsProps
 
         <div className="setting-row">
           <div className="setting-info">
-            <label htmlFor="setting-auto-updates" className="setting-label">
-              {t("general.autoCheckUpdatesLabel")}
+            <label htmlFor="setting-always-on-top" className="setting-label">
+              {t("general.alwaysOnTopLabel")}
             </label>
-            <p className="setting-description">{t("general.autoCheckUpdatesDescription")}</p>
+            <p className="setting-description">{t("general.alwaysOnTopDescription")}</p>
           </div>
           <label className="switch">
             <input
-              id="setting-auto-updates"
+              id="setting-always-on-top"
               type="checkbox"
-              checked={config.autoCheckUpdates}
-              onChange={(event) => onUpdateConfig({ autoCheckUpdates: event.target.checked })}
-            />
-            <span className="switch-track" />
-          </label>
-        </div>
-
-        <div className="setting-row">
-          <div className="setting-info">
-            <label htmlFor="setting-auto-install-updates" className="setting-label">
-              {t("general.autoInstallUpdatesLabel")}
-            </label>
-            <p className="setting-description">{t("general.autoInstallUpdatesDescription")}</p>
-          </div>
-          <label className="switch">
-            <input
-              id="setting-auto-install-updates"
-              type="checkbox"
-              disabled={!config.autoCheckUpdates}
-              checked={config.autoInstallUpdates}
-              onChange={(event) => onUpdateConfig({ autoInstallUpdates: event.target.checked })}
+              checked={config.alwaysOnTop}
+              onChange={(event) => onUpdateConfig({ alwaysOnTop: event.target.checked })}
             />
             <span className="switch-track" />
           </label>
@@ -309,6 +348,67 @@ export function GeneralSettings({ config, onUpdateConfig }: GeneralSettingsProps
             />
             <span className="switch-track" />
           </label>
+        </div>
+      </div>
+
+      <div className="settings-card">
+        <div className="setting-stack">
+          <div className="setting-info">
+            <label htmlFor="setting-custom-css" className="setting-label">
+              {t("general.customCssLabel")}
+            </label>
+            <p className="setting-description">{t("general.customCssDescription")}</p>
+          </div>
+          <textarea
+            id="setting-custom-css"
+            className="css-textarea"
+            rows={4}
+            value={customCssInput}
+            placeholder="/* Example: ::-webkit-scrollbar { width: 8px; } */"
+            onChange={(event) => setCustomCssInput(event.target.value)}
+          />
+          <div className="setting-actions-row">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => onUpdateConfig({ customCss: customCssInput })}
+            >
+              {t("general.applyCssButton")}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="settings-card">
+        <div className="setting-row">
+          <div className="setting-info">
+            <span className="setting-label">{t("general.backupTitle")}</span>
+            <p className="setting-description">{t("general.backupDescription")}</p>
+            {importMessage && <p className="field-hint">{importMessage}</p>}
+          </div>
+          <div className="setting-actions-row">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={handleExportSettings}
+            >
+              {t("general.exportButton")}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {t("general.importButton")}
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              style={{ display: "none" }}
+              onChange={(event) => void handleImportFile(event)}
+            />
+          </div>
         </div>
       </div>
     </section>

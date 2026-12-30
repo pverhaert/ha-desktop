@@ -26,7 +26,9 @@
     "tabs": {
       "connections": "Anslutningar",
       "general": "Allmant",
-      "about": "Om"
+      "about": "Om",
+      "diagnostics": "Diagnostik",
+      "shortcuts": "Genvagar"
     },
     "savedNotice": "Installningar sparade",
     "saveError": "Det gick inte att spara installningarna"
@@ -65,7 +67,31 @@
       "enabledLabel": "Aktivera denna anslutning for automatisk failover",
       "cancelButton": "Avbryt",
       "saveButton": "Spara anslutning",
-      "addSubmitButton": "Lagg till anslutning"
+      "addSubmitButton": "Lagg till anslutning",
+      "startPathLabel": "Startpanelens sokvag (valfritt)",
+      "startPathPlaceholder": "/lovelace/desktop eller /energy",
+      "startPathHint": "Valfri Home Assistant-sokvag som oppnas automatiskt vid anslutning.",
+      "wolMacLabel": "Wake-on-LAN MAC (valfritt)",
+      "wolBroadcastLabel": "WoL Broadcast-IP (valfritt)",
+      "wolAutoWakeLabel": "Skicka Wake-on-LAN automatiskt om varden inte kan nas",
+      "presetsLabel": "Snabbmallar",
+      "timeoutLabel": "Anpassad timeout (ms, valfritt)",
+      "timeoutPlaceholder": "Standard",
+      "timeoutHint": "Anvand ett hogre varde (t.ex. 6000) for DuckDNS eller externa tunnlar."
+    },
+    "wolButton": "Vack (WoL)",
+    "wolSending": "Skickar WoL...",
+    "wolSent": "WoL skickat",
+    "suggestedUrlNotice": "Tillganglig pa {url}",
+    "useSuggestedUrlButton": "Anvand denna URL",
+    "errors": {
+      "timeout": "Timeout. Vid DuckDNS fran hemma-Wi-Fi kan routern blockera NAT loopback, eller prova en hogre timeout.",
+      "tls_error": "SSL/TLS-certifikatfel. Kontrollera HTTPS-certifikatet eller aktivera sjalvsignerade certifikat under Allmant (och starta om).",
+      "dns_error": "Kunde inte sla upp vardnamnet (DNS). Kontrollera stavningen eller anvand lokal IP istallet for .local.",
+      "connection_refused": "Anslutning nekad. Kontrollera att Home Assistant kor och kontrollera porten (80 pa HA OS 2026.8+ eller 8123 pa aldre/Docker).",
+      "protocol_error": "Protokollfel. Prova att byta mellan http:// och https://.",
+      "invalid_url": "Ogiltigt URL-format. Maste borja med http:// eller https://.",
+      "unknown": "Kunde inte na servern. Se fliken Diagnostik for tekniska detaljer."
     }
   },
   "validation": {
@@ -98,7 +124,22 @@
     "startWithWindowsDescription": "Startar HA Desktop automatiskt nar du loggar in i Windows.",
     "allowInvalidCertsLabel": "Tillat sjalvsignerade TLS-certifikat",
     "allowInvalidCertsDescription": "Accepterar sjalvsignerade eller ej betrodda HTTPS-certifikat vid serverkontroll.",
-    "autostartError": "Kunde inte uppdatera Windows-autostart."
+    "autostartError": "Kunde inte uppdatera Windows-autostart.",
+    "networkAwareLabel": "Natverksmedveten automatisk vaxling",
+    "networkAwareDescription": "Omprovar anslutningar direkt nar Windows byter Wi-Fi, Ethernet eller VPN.",
+    "alwaysOnTopLabel": "Alltid overst",
+    "alwaysOnTopDescription": "Haller HA Desktop-fonstret ovanfor andra Windows-program.",
+    "globalShortcutLabel": "Global genvag visa/dolj",
+    "globalShortcutDescription": "Systemovergripande Windows-genvag for HA Desktop (t.ex. Ctrl+Alt+H). Lamna tomt for att inaktivera.",
+    "customCssLabel": "Anpassad CSS",
+    "customCssDescription": "Valfri CSS som injiceras i Home Assistant-vyn for att justera utseendet.",
+    "applyCssButton": "Spara & anvand CSS",
+    "backupTitle": "Importera och exportera installningar",
+    "backupDescription": "Exportera anslutningar och installningar som JSON eller importera en sparad kopia.",
+    "exportButton": "Exportera JSON",
+    "importButton": "Importera JSON",
+    "importSuccess": "Installningar importerades.",
+    "importError": "Ogiltig fil. Valj en giltig HA Desktop JSON-export."
   },
   "about": {
     "title": "Om HA Desktop",
@@ -128,5 +169,40 @@
     "message": "Fonstret minimerades till Windows systemfalt. Klicka pa ikonen for att oppna HA Desktop igen, eller hogerclicka for att avsluta.",
     "dontShowAgain": "Visa inte detta meddelande igen",
     "okButton": "OK"
+  },
+  "diagnostics": {
+    "title": "Diagnostik & loggar",
+    "description": "Visa systemdetaljer och senaste anslutningsloggar eller kopiera en diagnostikrapport.",
+    "refreshButton": "Uppdatera",
+    "copyReportButton": "Kopiera rapport",
+    "copiedButton": "Kopierad!",
+    "platformLabel": "Plattform",
+    "configPathLabel": "Konfigurationsfil",
+    "redactLabel": "Dolj URL:er i rapport och loggar",
+    "logsTitle": "Senaste handelser",
+    "clearLogsButton": "Rensa loggar",
+    "emptyLogs": "Inga diagnostikhandelser registrerade an."
+  },
+  "shortcuts": {
+    "title": "Tangentbordsgenvagar",
+    "description": "Klicka pa ett falt och tryck pa onskad tangentkombination. Backsteg rensar, Escape avbryter. Menyer uppdateras direkt.",
+    "resetAllButton": "Aterstall alla",
+    "resetButton": "Aterstall",
+    "clearButton": "Rensa",
+    "pressKeys": "Tryck pa tangenter...",
+    "unassigned": "Ej satt",
+    "actions": {
+      "openSettings": "Oppna installningar",
+      "recheckConnections": "Kontrollera anslutningar igen (Failover)",
+      "logout": "Logga ut / Byt anvandare",
+      "reload": "Ladda om sida",
+      "zoomIn": "Zooma in",
+      "zoomOut": "Zooma ut",
+      "zoomReset": "Verklig storlek",
+      "alwaysOnTop": "Alltid overst",
+      "miniMode": "Kompakt minilage",
+      "fullscreen": "Helskarm",
+      "quit": "Avsluta HA Desktop"
+    }
   }
 }

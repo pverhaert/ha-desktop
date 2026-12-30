@@ -26,7 +26,9 @@
     "tabs": {
       "connections": "Forbindelser",
       "general": "Generelt",
-      "about": "Om"
+      "about": "Om",
+      "diagnostics": "Diagnostik",
+      "shortcuts": "Genveje"
     },
     "savedNotice": "Indstillinger gemt",
     "saveError": "Kunne ikke gemme indstillinger"
@@ -65,7 +67,31 @@
       "enabledLabel": "Aktiver denne forbindelse til automatisk failover",
       "cancelButton": "Annuller",
       "saveButton": "Gem forbindelse",
-      "addSubmitButton": "Tilfoej forbindelse"
+      "addSubmitButton": "Tilfoej forbindelse",
+      "startPathLabel": "Start-dashboard sti (valgfrit)",
+      "startPathPlaceholder": "/lovelace/desktop eller /energy",
+      "startPathHint": "Valgfri Home Assistant-sti som aabnes automatisk ved forbindelse.",
+      "wolMacLabel": "Wake-on-LAN MAC (valgfrit)",
+      "wolBroadcastLabel": "WoL Broadcast-IP (valgfrit)",
+      "wolAutoWakeLabel": "Send automatisk Wake-on-LAN hvis vaerten ikke kan naas",
+      "presetsLabel": "Hurtige skabeloner",
+      "timeoutLabel": "Tilpasset timeout (ms, valgfrit)",
+      "timeoutPlaceholder": "Standard",
+      "timeoutHint": "Brug en hoejere vaerdi (f.eks. 6000) til DuckDNS eller eksterne tunneler."
+    },
+    "wolButton": "Vaek (WoL)",
+    "wolSending": "Sender WoL...",
+    "wolSent": "WoL sendt",
+    "suggestedUrlNotice": "Tilgaengelig paa {url}",
+    "useSuggestedUrlButton": "Brug denne URL",
+    "errors": {
+      "timeout": "Timeout. Ved DuckDNS fra hjemme-Wi-Fi blokerer routeren maaske NAT loopback, eller proev en hoejere timeout.",
+      "tls_error": "SSL/TLS-certifikatfejl. Tjek HTTPS-certifikatet eller aktiver selvsignerede certifikater under Generelt (og genstart).",
+      "dns_error": "Kunne ikke slaa vaertsnavnet op (DNS). Tjek stavningen eller brug lokal IP i stedet for .local.",
+      "connection_refused": "Forbindelse afvist. Tjek at Home Assistant koerer og tjek porten (80 paa HA OS 2026.8+ eller 8123 paa aeldre/Docker).",
+      "protocol_error": "Protokolfejl. Proev at skifte mellem http:// og https://.",
+      "invalid_url": "Ugyldigt URL-format. Skal starte med http:// eller https://.",
+      "unknown": "Kunne ikke naa serveren. Se fanen Diagnostik for tekniske detaljer."
     }
   },
   "validation": {
@@ -98,7 +124,22 @@
     "startWithWindowsDescription": "Starter HA Desktop automatisk, naar du logger ind i Windows.",
     "allowInvalidCertsLabel": "Tillad selvsignerede TLS-certifikater",
     "allowInvalidCertsDescription": "Accepterer selvsignerede eller ikke-betroede HTTPS-certifikater ved servertjek.",
-    "autostartError": "Kunne ikke opdatere Windows-autostartindstillingen."
+    "autostartError": "Kunne ikke opdatere Windows-autostartindstillingen.",
+    "networkAwareLabel": "Netvaerksbevidst automatisk skift",
+    "networkAwareDescription": "Genproever straks forbindelser naar Windows skifter Wi-Fi, Ethernet eller VPN.",
+    "alwaysOnTopLabel": "Altid oeverst",
+    "alwaysOnTopDescription": "Holder HA Desktop-vinduet fastgjort over andre Windows-programmer.",
+    "globalShortcutLabel": "Global genvej vis/skjul",
+    "globalShortcutDescription": "Systembred Windows-genvej til HA Desktop (f.eks. Ctrl+Alt+H). Lad vaere tom for at deaktivere.",
+    "customCssLabel": "Tilpasset CSS",
+    "customCssDescription": "Valgfri CSS som indsaettes i Home Assistant-visningen for at tilpasse udseendet.",
+    "applyCssButton": "Gem & anvend CSS",
+    "backupTitle": "Importer og eksporter indstillinger",
+    "backupDescription": "Eksporter dine forbindelser og indstillinger som JSON eller importer en gemt sikkerhedskopi.",
+    "exportButton": "Eksporter JSON",
+    "importButton": "Importer JSON",
+    "importSuccess": "Indstillinger importeret.",
+    "importError": "Ugyldig fil. Vaelg en gyldig HA Desktop JSON-eksport."
   },
   "about": {
     "title": "Om HA Desktop",
@@ -128,5 +169,40 @@
     "message": "Vinduet blev minimeret til Windows-systembakken. Klik paa ikonet for at genaabne HA Desktop, eller hoejreklik for at afslutte.",
     "dontShowAgain": "Vis ikke denne besked igen",
     "okButton": "OK"
+  },
+  "diagnostics": {
+    "title": "Diagnostik & logs",
+    "description": "Se systemdetaljer og seneste forbindelseslogs eller kopier en diagnostikrapport.",
+    "refreshButton": "Opdater",
+    "copyReportButton": "Kopier rapport",
+    "copiedButton": "Kopieret!",
+    "platformLabel": "Platform",
+    "configPathLabel": "Konfigurationsfil",
+    "redactLabel": "Skjul URL'er i rapport og logs",
+    "logsTitle": "Seneste haendelser",
+    "clearLogsButton": "Ryd logs",
+    "emptyLogs": "Ingen diagnostikhaendelser registreret endnu."
+  },
+  "shortcuts": {
+    "title": "Tastaturgenveje",
+    "description": "Klik paa et felt og tryk paa den oenskede tastekombination. Backspace rydder, Escape annullerer. Menuer opdateres med det samme.",
+    "resetAllButton": "Nulstil alle",
+    "resetButton": "Nulstil",
+    "clearButton": "Ryd",
+    "pressKeys": "Tryk paa taster...",
+    "unassigned": "Ikke sat",
+    "actions": {
+      "openSettings": "Aabn indstillinger",
+      "recheckConnections": "Tjek forbindelser igen (Failover)",
+      "logout": "Log ud / Skift bruger",
+      "reload": "Genindlaes side",
+      "zoomIn": "Zoom ind",
+      "zoomOut": "Zoom ud",
+      "zoomReset": "Faktisk storrelse",
+      "alwaysOnTop": "Altid oeverst",
+      "miniMode": "Kompakt mini-tilstand",
+      "fullscreen": "Fuld skaerm",
+      "quit": "Afslut HA Desktop"
+    }
   }
 }

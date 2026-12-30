@@ -26,7 +26,9 @@
     "tabs": {
       "connections": "Connections",
       "general": "General",
-      "about": "About"
+      "about": "About",
+      "diagnostics": "Diagnostics",
+      "shortcuts": "Shortcuts"
     },
     "savedNotice": "Settings saved",
     "saveError": "Failed to save settings"
@@ -65,7 +67,31 @@
       "enabledLabel": "Enable this connection for automatic failover",
       "cancelButton": "Cancel",
       "saveButton": "Save Connection",
-      "addSubmitButton": "Add Connection"
+      "addSubmitButton": "Add Connection",
+      "startPathLabel": "Start Dashboard Path (optional)",
+      "startPathPlaceholder": "/lovelace/desktop or /energy",
+      "startPathHint": "Optional Home Assistant path opened automatically when connecting.",
+      "wolMacLabel": "Wake-on-LAN MAC (optional)",
+      "wolBroadcastLabel": "WoL Broadcast IP (optional)",
+      "wolAutoWakeLabel": "Automatically send Wake-on-LAN if this host is unreachable",
+      "presetsLabel": "Quick Presets",
+      "timeoutLabel": "Timeout override (ms, optional)",
+      "timeoutPlaceholder": "Default",
+      "timeoutHint": "Use a higher value (e.g. 6000) for DuckDNS or remote tunnels."
+    },
+    "wolButton": "Wake (WoL)",
+    "wolSending": "Sending WoL...",
+    "wolSent": "WoL sent",
+    "suggestedUrlNotice": "Reachable at {url}",
+    "useSuggestedUrlButton": "Use this URL",
+    "errors": {
+      "timeout": "Timed out. If testing DuckDNS or an external URL from home Wi-Fi, your router may block NAT loopback, or try a higher timeout.",
+      "tls_error": "SSL/TLS certificate error. Check the HTTPS certificate or enable 'Allow self-signed TLS certificates' in General settings (then restart).",
+      "dns_error": "Host could not be resolved (DNS). Check the URL spelling, or try a local IP instead of .local.",
+      "connection_refused": "Connection refused. Verify Home Assistant is running and check the port (port 80 on HA OS 2026.8+ or port 8123 on older/Docker installs).",
+      "protocol_error": "Protocol mismatch. Try switching between http:// and https://.",
+      "invalid_url": "Invalid URL format. Must start with http:// or https://.",
+      "unknown": "Could not reach server. Check the Diagnostics tab for technical details."
     }
   },
   "validation": {
@@ -98,7 +124,22 @@
     "startWithWindowsDescription": "Launch HA Desktop automatically when you sign in to Windows.",
     "allowInvalidCertsLabel": "Allow self-signed TLS certificates",
     "allowInvalidCertsDescription": "Accept self-signed or untrusted HTTPS certificates when probing servers.",
-    "autostartError": "Could not update Windows startup setting."
+    "autostartError": "Could not update Windows startup setting.",
+    "networkAwareLabel": "Network-aware auto-switching",
+    "networkAwareDescription": "Immediately re-evaluate connections when Windows switches Wi-Fi, Ethernet, or VPN networks.",
+    "alwaysOnTopLabel": "Always on top",
+    "alwaysOnTopDescription": "Keep the HA Desktop window pinned above other Windows applications.",
+    "globalShortcutLabel": "Global show/hide hotkey",
+    "globalShortcutDescription": "System-wide Windows shortcut to toggle HA Desktop (e.g. Ctrl+Alt+H). Leave empty to disable.",
+    "customCssLabel": "Custom User CSS",
+    "customCssDescription": "Optional CSS injected into the Home Assistant view to tweak layout, scrollbars, or spacing.",
+    "applyCssButton": "Save & Apply CSS",
+    "backupTitle": "Import and Export Settings",
+    "backupDescription": "Export your connections and preferences as JSON or import a saved backup.",
+    "exportButton": "Export JSON",
+    "importButton": "Import JSON",
+    "importSuccess": "Settings imported successfully.",
+    "importError": "Invalid settings file. Please select a valid HA Desktop JSON export."
   },
   "about": {
     "title": "About HA Desktop",
@@ -128,5 +169,40 @@
     "message": "The window was minimized to the Windows System Tray. Click the tray icon to reopen HA Desktop, or right-click it to quit.",
     "dontShowAgain": "Don't show this message again",
     "okButton": "OK"
+  },
+  "diagnostics": {
+    "title": "Diagnostics & Logs",
+    "description": "Inspect runtime details and recent connection logs, or copy a diagnostic report for troubleshooting.",
+    "refreshButton": "Refresh",
+    "copyReportButton": "Copy Diagnostic Report",
+    "copiedButton": "Copied!",
+    "platformLabel": "Platform",
+    "configPathLabel": "Config File",
+    "redactLabel": "Redact URLs in report and logs",
+    "logsTitle": "Recent Events",
+    "clearLogsButton": "Clear Logs",
+    "emptyLogs": "No diagnostic events recorded yet."
+  },
+  "shortcuts": {
+    "title": "Keyboard Shortcuts",
+    "description": "Click a shortcut field and press your preferred key combination. Press Backspace to clear, or Escape to cancel. Changes apply immediately to menus.",
+    "resetAllButton": "Reset All to Defaults",
+    "resetButton": "Reset",
+    "clearButton": "Clear",
+    "pressKeys": "Press keys...",
+    "unassigned": "Not set",
+    "actions": {
+      "openSettings": "Open Settings",
+      "recheckConnections": "Re-check Connections (Failover)",
+      "logout": "Log Out / Switch User",
+      "reload": "Reload Page",
+      "zoomIn": "Zoom In",
+      "zoomOut": "Zoom Out",
+      "zoomReset": "Reset Zoom",
+      "alwaysOnTop": "Always on Top",
+      "miniMode": "Compact Mini Mode",
+      "fullscreen": "Toggle Fullscreen",
+      "quit": "Quit HA Desktop"
+    }
   }
 }

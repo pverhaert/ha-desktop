@@ -6,6 +6,7 @@ import {
   type AppConfig,
   type ConnectionProbeProgress,
   type ConnectionStatus,
+  type DiagnosticsInfo,
   type ProbeResult,
   type UpdateCheckResult,
   type UpdateDownloadProgress,
@@ -14,7 +15,7 @@ import {
 const FALLBACK_STORAGE_KEY = "ha-desktop-fallback-config";
 const FALLBACK_AUTOSTART_KEY = "ha-desktop-fallback-autostart";
 
-export function isTauriRuntime(): boolean {
+function isTauriRuntime(): boolean {
   return (
     typeof window !== "undefined" && ("__TAURI_INTERNALS__" in window || "__TAURI__" in window)
   );
@@ -158,13 +159,6 @@ export async function openSettingsWindow(): Promise<void> {
   await invoke<void>("open_settings_window");
 }
 
-export async function logoutSession(): Promise<void> {
-  if (!isTauriRuntime()) {
-    return;
-  }
-  await invoke<void>("logout_session");
-}
-
 export async function dismissTrayNotice(dontShowAgain: boolean): Promise<void> {
   if (!isTauriRuntime()) {
     if (dontShowAgain) {
@@ -194,7 +188,7 @@ export async function setAutostartEnabled(enabled: boolean): Promise<void> {
 
 export async function getAppVersion(): Promise<string> {
   if (!isTauriRuntime()) {
-    return "0.2.0";
+    return "0.3.0";
   }
   return invoke<string>("get_app_version");
 }
@@ -203,7 +197,7 @@ export async function checkForUpdates(): Promise<UpdateCheckResult> {
   if (!isTauriRuntime()) {
     return {
       status: "not_configured",
-      currentVersion: "0.2.0",
+      currentVersion: "0.3.0",
     };
   }
   return invoke<UpdateCheckResult>("check_for_updates");
@@ -214,6 +208,37 @@ export async function installUpdate(): Promise<void> {
     return;
   }
   await invoke<void>("install_update");
+}
+
+export async function sendWol(macAddress: string, broadcastAddr?: string | null): Promise<void> {
+  if (!isTauriRuntime()) {
+    return;
+  }
+  await invoke<void>("send_wol", {
+    macAddress,
+    broadcastAddr: broadcastAddr || null,
+  });
+}
+
+export async function getDiagnostics(): Promise<DiagnosticsInfo> {
+  if (!isTauriRuntime()) {
+    return {
+      appVersion: "0.3.0",
+      os: "windows",
+      arch: "x86_64",
+      configPath: "localStorage (preview mode)",
+      connectionStatus: await getConnectionStatus(),
+      logs: [],
+    };
+  }
+  return invoke<DiagnosticsInfo>("get_diagnostics");
+}
+
+export async function clearDiagnosticsLogs(): Promise<void> {
+  if (!isTauriRuntime()) {
+    return;
+  }
+  await invoke<void>("clear_diagnostics_logs");
 }
 
 export async function onUpdateDownloadProgress(

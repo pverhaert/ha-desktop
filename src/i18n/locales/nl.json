@@ -26,7 +26,9 @@
     "tabs": {
       "connections": "Verbindingen",
       "general": "Algemeen",
-      "about": "Over"
+      "about": "Over",
+      "diagnostics": "Diagnostiek",
+      "shortcuts": "Sneltoetsen"
     },
     "savedNotice": "Instellingen opgeslagen",
     "saveError": "Opslaan van instellingen mislukt"
@@ -65,7 +67,31 @@
       "enabledLabel": "Deze verbinding inschakelen voor automatische failover",
       "cancelButton": "Annuleren",
       "saveButton": "Verbinding opslaan",
-      "addSubmitButton": "Verbinding toevoegen"
+      "addSubmitButton": "Verbinding toevoegen",
+      "startPathLabel": "Start-dashboard pad (optioneel)",
+      "startPathPlaceholder": "/lovelace/desktop of /energy",
+      "startPathHint": "Optioneel Home Assistant-pad dat automatisch wordt geopend bij verbinden.",
+      "wolMacLabel": "Wake-on-LAN MAC (optioneel)",
+      "wolBroadcastLabel": "WoL Broadcast-IP (optioneel)",
+      "wolAutoWakeLabel": "Automatisch Wake-on-LAN sturen als deze server onbereikbaar is",
+      "presetsLabel": "Snelle sjablonen",
+      "timeoutLabel": "Aangepaste time-out (ms, optioneel)",
+      "timeoutPlaceholder": "Standaard",
+      "timeoutHint": "Gebruik een hogere waarde (bijv. 6000) voor DuckDNS of externe tunnels."
+    },
+    "wolButton": "Wakker maken (WoL)",
+    "wolSending": "WoL verzenden...",
+    "wolSent": "WoL verzonden",
+    "suggestedUrlNotice": "Wel bereikbaar op {url}",
+    "useSuggestedUrlButton": "Gebruik deze URL",
+    "errors": {
+      "timeout": "Time-out. Bij DuckDNS of een externe URL vanaf je thuis-Wi-Fi blokkeert je router mogelijk NAT-loopback, of verhoog de time-out.",
+      "tls_error": "SSL/TLS-certificaatfout. Controleer het HTTPS-certificaat of schakel 'Zelfondertekende TLS-certificaten toestaan' in bij Algemeen (en herstart).",
+      "dns_error": "Hostnaam niet gevonden (DNS). Controleer de spelling of probeer het lokale IP-adres in plaats van .local.",
+      "connection_refused": "Verbinding geweigerd. Controleer of Home Assistant draait en controleer de poort (poort 80 bij HA OS 2026.8+ of poort 8123 bij oudere/Docker installaties).",
+      "protocol_error": "Protocol-fout. Probeer te wisselen tussen http:// en https://.",
+      "invalid_url": "Ongeldig URL-formaat. Moet beginnen met http:// of https://.",
+      "unknown": "Server niet bereikbaar. Bekijk het tabblad Diagnostiek voor technische details."
     }
   },
   "validation": {
@@ -98,7 +124,22 @@
     "startWithWindowsDescription": "Start HA Desktop automatisch wanneer u zich aanmeldt bij Windows.",
     "allowInvalidCertsLabel": "Zelfondertekende TLS-certificaten toestaan",
     "allowInvalidCertsDescription": "Accepteer zelfondertekende of niet-vertrouwde HTTPS-certificaten bij het testen van servers.",
-    "autostartError": "Kan de Windows-opstartinstelling niet bijwerken."
+    "autostartError": "Kan de Windows-opstartinstelling niet bijwerken.",
+    "networkAwareLabel": "Netwerkbewust automatisch schakelen",
+    "networkAwareDescription": "Controleer verbindingen direct opnieuw zodra Windows wisselt van Wi-Fi, Ethernet of VPN.",
+    "alwaysOnTopLabel": "Altijd op de voorgrond",
+    "alwaysOnTopDescription": "Houd het HA Desktop-venster altijd boven andere Windows-programma's.",
+    "globalShortcutLabel": "Globale sneltoets tonen/verbergen",
+    "globalShortcutDescription": "Systeembrede Windows-sneltoets om HA Desktop te tonen of verbergen (bijv. Ctrl+Alt+H). Laat leeg om uit te schakelen.",
+    "customCssLabel": "Aangepaste CSS",
+    "customCssDescription": "Optionele CSS die in de Home Assistant-weergave wordt geinjecteerd voor eigen opmaak.",
+    "applyCssButton": "CSS opslaan en toepassen",
+    "backupTitle": "Instellingen importeren en exporteren",
+    "backupDescription": "Exporteer je verbindingen en voorkeuren als JSON of importeer een opgeslagen back-up.",
+    "exportButton": "Exporteer JSON",
+    "importButton": "Importeer JSON",
+    "importSuccess": "Instellingen succesvol geimporteerd.",
+    "importError": "Ongeldig instellingenbestand. Kies een geldige HA Desktop JSON-export."
   },
   "about": {
     "title": "Over HA Desktop",
@@ -128,5 +169,40 @@
     "message": "Het venster is geminimaliseerd naar het Windows-systeemvak. Klik op het pictogram in het systeemvak om HA Desktop opnieuw te openen, of klik met rechts om af te sluiten.",
     "dontShowAgain": "Deze melding niet meer tonen",
     "okButton": "OK"
+  },
+  "diagnostics": {
+    "title": "Diagnostiek & Logs",
+    "description": "Bekijk systeemgegevens en recente verbindingslogs, of kopieer een diagnostisch rapport.",
+    "refreshButton": "Vernieuwen",
+    "copyReportButton": "Diagnostisch rapport kopieren",
+    "copiedButton": "Gekopieerd!",
+    "platformLabel": "Platform",
+    "configPathLabel": "Configuratiebestand",
+    "redactLabel": "URL's verbergen in rapport en logs",
+    "logsTitle": "Recente gebeurtenissen",
+    "clearLogsButton": "Logs wissen",
+    "emptyLogs": "Nog geen diagnostische gebeurtenissen geregistreerd."
+  },
+  "shortcuts": {
+    "title": "Sneltoetsen",
+    "description": "Klik op een veld en druk op je gewenste toetscombinatie. Druk op Backspace om te wissen of Escape om te annuleren. Wijzigingen worden direct in de menu's aangepast.",
+    "resetAllButton": "Alles herstellen naar standaard",
+    "resetButton": "Herstel",
+    "clearButton": "Wissen",
+    "pressKeys": "Druk toetsen in...",
+    "unassigned": "Niet ingesteld",
+    "actions": {
+      "openSettings": "Instellingen openen",
+      "recheckConnections": "Verbindingen opnieuw controleren (Failover)",
+      "logout": "Uitloggen / Gebruiker wisselen",
+      "reload": "Pagina vernieuwen",
+      "zoomIn": "Inzoomen",
+      "zoomOut": "Uitzoomen",
+      "zoomReset": "Standaardgrootte",
+      "alwaysOnTop": "Altijd op de voorgrond",
+      "miniMode": "Compacte mini-modus",
+      "fullscreen": "Volledig scherm",
+      "quit": "HA Desktop afsluiten"
+    }
   }
 }

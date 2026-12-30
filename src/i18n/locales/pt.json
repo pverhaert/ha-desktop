@@ -26,7 +26,9 @@
     "tabs": {
       "connections": "Conexoes",
       "general": "Geral",
-      "about": "Sobre"
+      "about": "Sobre",
+      "diagnostics": "Diagnostico",
+      "shortcuts": "Atalhos"
     },
     "savedNotice": "Configuracoes salvas",
     "saveError": "Falha ao salvar configuracoes"
@@ -65,7 +67,31 @@
       "enabledLabel": "Habilitar esta conexao para failover automatico",
       "cancelButton": "Cancelar",
       "saveButton": "Salvar conexao",
-      "addSubmitButton": "Adicionar conexao"
+      "addSubmitButton": "Adicionar conexao",
+      "startPathLabel": "Caminho do painel inicial (opcional)",
+      "startPathPlaceholder": "/lovelace/desktop ou /energy",
+      "startPathHint": "Caminho opcional do Home Assistant aberto automaticamente ao conectar.",
+      "wolMacLabel": "MAC Wake-on-LAN (opcional)",
+      "wolBroadcastLabel": "IP de broadcast WoL (opcional)",
+      "wolAutoWakeLabel": "Enviar Wake-on-LAN automaticamente se o servidor estiver inacessivel",
+      "presetsLabel": "Modelos rapidos",
+      "timeoutLabel": "Timeout personalizado (ms, opcional)",
+      "timeoutPlaceholder": "Padrao",
+      "timeoutHint": "Use um valor maior (ex. 6000) para DuckDNS ou tuneis externos."
+    },
+    "wolButton": "Acordar (WoL)",
+    "wolSending": "Enviando WoL...",
+    "wolSent": "WoL enviado",
+    "suggestedUrlNotice": "Acessivel em {url}",
+    "useSuggestedUrlButton": "Usar esta URL",
+    "errors": {
+      "timeout": "Tempo esgotado. Ao testar DuckDNS no Wi-Fi de casa, o roteador pode bloquear NAT loopback, ou tente aumentar o timeout.",
+      "tls_error": "Erro de certificado SSL/TLS. Verifique o certificado HTTPS ou ative certificados autoassinados em Geral (e reinicie).",
+      "dns_error": "Host nao resolvido (DNS). Verifique a URL ou use o IP local em vez de .local.",
+      "connection_refused": "Conexao recusada. Verifique se o Home Assistant esta ativo e confira a porta (80 no HA OS 2026.8+ ou 8123 em instalacoes antigas/Docker).",
+      "protocol_error": "Erro de protocolo. Tente alternar entre http:// e https://.",
+      "invalid_url": "Formato de URL invalido. Deve comecar com http:// ou https://.",
+      "unknown": "Nao foi possivel alcancar o servidor. Veja a aba Diagnostico para detalhes tecnicos."
     }
   },
   "validation": {
@@ -98,7 +124,22 @@
     "startWithWindowsDescription": "Inicia o HA Desktop automaticamente ao entrar no Windows.",
     "allowInvalidCertsLabel": "Permitir certificados TLS autoassinados",
     "allowInvalidCertsDescription": "Aceita certificados HTTPS autoassinados ou nao confiaveis ao testar servidores.",
-    "autostartError": "Nao foi possivel atualizar a configuracao de inicializacao do Windows."
+    "autostartError": "Nao foi possivel atualizar a configuracao de inicializacao do Windows.",
+    "networkAwareLabel": "Alternancia automatica por rede",
+    "networkAwareDescription": "Reavalia conexoes imediatamente quando o Windows troca de Wi-Fi, Ethernet ou VPN.",
+    "alwaysOnTopLabel": "Sempre no topo",
+    "alwaysOnTopDescription": "Mantem a janela do HA Desktop fixada acima de outros aplicativos do Windows.",
+    "globalShortcutLabel": "Atalho global mostrar/ocultar",
+    "globalShortcutDescription": "Atalho global do Windows para alternar o HA Desktop (ex. Ctrl+Alt+H). Deixe vazio para desativar.",
+    "customCssLabel": "CSS personalizado",
+    "customCssDescription": "CSS opcional injetado na visualizacao do Home Assistant para ajustar o layout.",
+    "applyCssButton": "Salvar e aplicar CSS",
+    "backupTitle": "Importar e exportar configuracoes",
+    "backupDescription": "Exporte suas conexoes e preferencias como JSON ou importe um backup salvo.",
+    "exportButton": "Exportar JSON",
+    "importButton": "Importar JSON",
+    "importSuccess": "Configuracoes importadas com sucesso.",
+    "importError": "Arquivo invalido. Selecione um JSON exportado do HA Desktop."
   },
   "about": {
     "title": "Sobre o HA Desktop",
@@ -128,5 +169,40 @@
     "message": "A janela foi minimizada para a bandeja do sistema do Windows. Clique no icone da bandeja para reabrir o HA Desktop ou clique com o botao direito para sair.",
     "dontShowAgain": "Nao mostrar esta mensagem novamente",
     "okButton": "OK"
+  },
+  "diagnostics": {
+    "title": "Diagnostico e logs",
+    "description": "Veja detalhes do sistema e logs recentes, ou copie um relatorio de diagnostico.",
+    "refreshButton": "Atualizar",
+    "copyReportButton": "Copiar relatorio",
+    "copiedButton": "Copiado!",
+    "platformLabel": "Plataforma",
+    "configPathLabel": "Arquivo de configuracao",
+    "redactLabel": "Ocultar URLs no relatorio e nos logs",
+    "logsTitle": "Eventos recentes",
+    "clearLogsButton": "Limpar logs",
+    "emptyLogs": "Nenhum evento de diagnostico registrado ainda."
+  },
+  "shortcuts": {
+    "title": "Atalhos de teclado",
+    "description": "Clique em um campo e pressione a combinacao desejada. Backspace para limpar, Escape para cancelar. Os menus sao atualizados imediatamente.",
+    "resetAllButton": "Restaurar padroes",
+    "resetButton": "Restaurar",
+    "clearButton": "Limpar",
+    "pressKeys": "Pressione as teclas...",
+    "unassigned": "Nao definido",
+    "actions": {
+      "openSettings": "Abrir configuracoes",
+      "recheckConnections": "Verificar conexoes novamente (Failover)",
+      "logout": "Sair / Trocar usuario",
+      "reload": "Recarregar pagina",
+      "zoomIn": "Aumentar zoom",
+      "zoomOut": "Diminuir zoom",
+      "zoomReset": "Tamanho real",
+      "alwaysOnTop": "Sempre no topo",
+      "miniMode": "Modo mini compacto",
+      "fullscreen": "Tela cheia",
+      "quit": "Sair do HA Desktop"
+    }
   }
 }

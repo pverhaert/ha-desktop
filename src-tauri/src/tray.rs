@@ -11,6 +11,8 @@ pub const TRAY_ACTIVE_STATUS: &str = "tray-active-status";
 pub const TRAY_SWITCH_AUTO: &str = "tray-switch-auto";
 pub const TRAY_SWITCH_PREFIX: &str = "tray-switch-profile:";
 pub const TRAY_RECHECK: &str = "tray-recheck";
+pub const TRAY_ALWAYS_ON_TOP: &str = "tray-always-on-top";
+pub const TRAY_MINI_MODE: &str = "tray-mini-mode";
 pub const TRAY_LOGOUT: &str = "tray-logout";
 pub const TRAY_SETTINGS: &str = "tray-settings";
 pub const TRAY_QUIT: &str = "tray-quit";
@@ -87,6 +89,13 @@ pub fn build_tray_menu(app: &AppHandle) -> Result<Menu<Wry>, tauri::Error> {
 
     let recheck_item =
         MenuItemBuilder::with_id(TRAY_RECHECK, strings.recheck_connections).build(app)?;
+    let always_on_top_item =
+        CheckMenuItemBuilder::with_id(TRAY_ALWAYS_ON_TOP, strings.always_on_top)
+            .checked(config.always_on_top)
+            .build(app)?;
+    let mini_mode_item = CheckMenuItemBuilder::with_id(TRAY_MINI_MODE, strings.mini_mode)
+        .checked(windows::is_mini_mode_active())
+        .build(app)?;
     let logout_item = MenuItemBuilder::with_id(TRAY_LOGOUT, strings.logout).build(app)?;
     let settings_item = MenuItemBuilder::with_id(TRAY_SETTINGS, strings.settings).build(app)?;
     let quit_item = MenuItemBuilder::with_id(TRAY_QUIT, strings.quit).build(app)?;
@@ -97,6 +106,9 @@ pub fn build_tray_menu(app: &AppHandle) -> Result<Menu<Wry>, tauri::Error> {
         .separator()
         .item(&switch_submenu)
         .item(&recheck_item)
+        .separator()
+        .item(&always_on_top_item)
+        .item(&mini_mode_item)
         .separator()
         .item(&logout_item)
         .item(&settings_item)
@@ -153,6 +165,10 @@ pub fn setup_tray(app: &AppHandle) -> Result<(), tauri::Error> {
                 tauri::async_runtime::spawn(async move {
                     let _ = connection::connect_to_profile_impl(&handle, &target_id).await;
                 });
+            } else if id == TRAY_ALWAYS_ON_TOP {
+                windows::toggle_always_on_top(app);
+            } else if id == TRAY_MINI_MODE {
+                windows::toggle_mini_mode(app);
             } else if id == TRAY_LOGOUT {
                 let _ = windows::logout_session(app);
             } else if id == TRAY_SETTINGS {

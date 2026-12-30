@@ -31,7 +31,7 @@ function shouldAutoCheckUpdate(): boolean {
 
 export function AboutSettings({ config, status, onUpdateConfig }: AboutSettingsProps) {
   const { t } = useI18n();
-  const [version, setVersion] = useState("0.2.0");
+  const [version, setVersion] = useState("0.3.0");
   const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [installingUpdate, setInstallingUpdate] = useState(false);
   const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
@@ -220,6 +220,29 @@ export function AboutSettings({ config, status, onUpdateConfig }: AboutSettingsP
 
         <div className="setting-row">
           <div className="setting-info">
+            <label htmlFor="about-auto-check-updates" className="setting-label">
+              {t("general.autoCheckUpdatesLabel")}
+            </label>
+            <p className="setting-description">{t("general.autoCheckUpdatesDescription")}</p>
+          </div>
+          <label className="switch">
+            <input
+              id="about-auto-check-updates"
+              type="checkbox"
+              checked={config.autoCheckUpdates}
+              onChange={(event) =>
+                onUpdateConfig({
+                  autoCheckUpdates: event.target.checked,
+                  ...(!event.target.checked ? { autoInstallUpdates: false } : {}),
+                })
+              }
+            />
+            <span className="switch-track" />
+          </label>
+        </div>
+
+        <div className="setting-row">
+          <div className="setting-info">
             <label htmlFor="about-auto-install-updates" className="setting-label">
               {t("general.autoInstallUpdatesLabel")}
             </label>
@@ -229,14 +252,13 @@ export function AboutSettings({ config, status, onUpdateConfig }: AboutSettingsP
             <input
               id="about-auto-install-updates"
               type="checkbox"
+              disabled={!config.autoCheckUpdates}
               checked={config.autoCheckUpdates && config.autoInstallUpdates}
-              onChange={(event) => {
-                const enabled = event.target.checked;
+              onChange={(event) =>
                 onUpdateConfig({
-                  autoInstallUpdates: enabled,
-                  ...(enabled ? { autoCheckUpdates: true } : {}),
-                });
-              }}
+                  autoInstallUpdates: event.target.checked,
+                })
+              }
             />
             <span className="switch-track" />
           </label>
@@ -265,18 +287,6 @@ export function AboutSettings({ config, status, onUpdateConfig }: AboutSettingsP
           >
             {t("about.openRepository")}
           </button>
-        </div>
-      </div>
-
-      <div className="settings-card">
-        <h3 className="card-subtitle">{t("about.shortcutsTitle")}</h3>
-        <div className="about-row">
-          <span className="about-label">{t("about.shortcutSettings")}</span>
-          <kbd className="kbd">Ctrl+,</kbd>
-        </div>
-        <div className="about-row">
-          <span className="about-label">{t("about.shortcutReconnect")}</span>
-          <kbd className="kbd">Ctrl+Shift+R</kbd>
         </div>
       </div>
     </section>

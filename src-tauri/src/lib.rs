@@ -1,10 +1,12 @@
 pub mod config;
 pub mod connection;
+pub mod diagnostics;
 pub mod i18n;
 pub mod monitor;
 pub mod tray;
 pub mod updater;
 pub mod windows;
+pub mod wol;
 
 use std::time::Duration;
 
@@ -36,6 +38,11 @@ fn save_config(
     }
 
     let _ = app.emit(EVENT_CONFIG_UPDATED, &config);
+    windows::apply_always_on_top(&app);
+    windows::apply_saved_zoom(&app);
+    windows::apply_shortcuts_to_webview(&app);
+    windows::apply_custom_css(&app);
+    windows::apply_global_shortcut(&app);
     windows::update_app_menu(&app);
     tray::update_tray(&app);
     state.monitor_notify.notify_one();
@@ -54,7 +61,7 @@ async fn probe_single_connection(
     timeout_ms: u64,
     allow_invalid_certs: bool,
 ) -> ProbeResult {
-    connection::probe_url(&url, timeout_ms, allow_invalid_certs).await
+    connection::probe_url_with_suggestions(&url, timeout_ms, allow_invalid_certs).await
 }
 
 #[tauri::command]
@@ -137,6 +144,34 @@ async fn install_update(app: AppHandle) -> Result<(), String> {
     updater::install_update(&app).await
 }
 
+#[tauri::command]
+fn send_wol(
+    app: AppHandle,
+    mac_address: String,
+    broadcast_addr: Option<String>,
+) -> Result<(), String> {
+    let result = wol::send_magic_packet(&mac_address, broadcast_addr.as_deref());
+    match &result {
+        Ok(()) => diagnostics::log_info(
+            &app,
+            "wol",
+            format!("Sent manual Wake-on-LAN packet to {mac_address}"),
+        ),
+        Err(err) => diagnostics::log_error(&app, "wol", err.clone()),
+    }
+    result
+}
+
+#[tauri::command]
+fn get_diagnostics(app: AppHandle) -> diagnostics::DiagnosticsInfo {
+    diagnostics::collect_diagnostics(&app)
+}
+
+#[tauri::command]
+fn clear_diagnostics_logs(app: AppHandle) {
+    app.state::<AppState>().logs.clear();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -155,6 +190,7 @@ pub fn run() {
         ))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .on_window_event(|window, event| {
             if window.label() == windows::MAIN_WINDOW_LABEL {
                 if let WindowEvent::CloseRequested { api, .. } = event {
@@ -218,6 +254,10 @@ pub fn run() {
                 windows::adjust_zoom(app, -10);
             } else if id == windows::MENU_ID_ZOOM_RESET {
                 windows::reset_zoom(app);
+            } else if id == windows::MENU_ID_ALWAYS_ON_TOP {
+                windows::toggle_always_on_top(app);
+            } else if id == windows::MENU_ID_MINI_MODE {
+                windows::toggle_mini_mode(app);
             } else if id == windows::MENU_ID_FULLSCREEN {
                 windows::toggle_fullscreen(app);
             } else if id == windows::MENU_ID_GITHUB {
@@ -229,12 +269,18 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle().clone();
             let loaded_config = config::load_config(&handle);
+            let allow_invalid_certs = loaded_config.allow_invalid_certs;
+            windows::set_webview2_ignore_certs(allow_invalid_certs);
             app.manage(AppState::new(loaded_config));
 
             if let Some(window_cfg) = app.config().app.windows.first() {
                 let new_win_opener = handle.clone();
                 let nav_opener = handle.clone();
-                let _main_window = WebviewWindowBuilder::from_config(app, window_cfg)?
+                let mut builder = WebviewWindowBuilder::from_config(app, window_cfg)?;
+                if windows::webview2_ignore_certs() {
+                    builder = builder.additional_browser_args("--ignore-certificate-errors");
+                }
+                let _main_window = builder
                     .initialization_script(windows::MAIN_WEBVIEW_INIT_SCRIPT)
                     .on_navigation(move |url| {
                         if url.scheme() == windows::EXTERNAL_OPEN_SCHEME {
@@ -253,6 +299,54 @@ pub fn run() {
                             }
                             return false;
                         }
+                        if url.scheme() == windows::ACTION_SCHEME {
+                            match url.host_str() {
+                                Some("open-settings") => {
+                                    let h = nav_opener.clone();
+                                    tauri::async_runtime::spawn_blocking(move || {
+                                        let _ = windows::open_settings_window(&h);
+                                    });
+                                }
+                                Some("recheck") => {
+                                    let h = nav_opener.clone();
+                                    tauri::async_runtime::spawn(async move {
+                                        let _ = connection::connect_auto_impl(&h, true).await;
+                                    });
+                                }
+                                Some("logout") => {
+                                    let _ = windows::logout_session(&nav_opener);
+                                }
+                                Some("reload") => {
+                                    windows::reload_main_window(&nav_opener);
+                                }
+                                Some("zoom-in") => {
+                                    windows::adjust_zoom(&nav_opener, 10);
+                                }
+                                Some("zoom-out") => {
+                                    windows::adjust_zoom(&nav_opener, -10);
+                                }
+                                Some("zoom-reset") => {
+                                    windows::reset_zoom(&nav_opener);
+                                }
+                                Some("toggle-always-on-top") => {
+                                    windows::toggle_always_on_top(&nav_opener);
+                                }
+                                Some("toggle-mini-mode") => {
+                                    windows::toggle_mini_mode(&nav_opener);
+                                }
+                                Some("toggle-fullscreen") => {
+                                    windows::toggle_fullscreen(&nav_opener);
+                                }
+                                Some("exit-fullscreen") => {
+                                    windows::exit_fullscreen(&nav_opener);
+                                }
+                                Some("quit") => {
+                                    nav_opener.exit(0);
+                                }
+                                _ => {}
+                            }
+                            return false;
+                        }
                         true
                     })
                     .on_new_window(move |url, _features| {
@@ -268,8 +362,17 @@ pub fn run() {
             }
 
             windows::capture_local_url(&handle);
+            windows::apply_always_on_top(&handle);
+            windows::apply_saved_zoom(&handle);
+            windows::apply_shortcuts_to_webview(&handle);
+            windows::apply_global_shortcut(&handle);
             windows::update_app_menu(&handle);
             tray::setup_tray(&handle)?;
+            diagnostics::log_info(
+                &handle,
+                "app",
+                format!("HA Desktop v{} started", handle.package_info().version),
+            );
             monitor::spawn_monitor(handle.clone());
             updater::spawn_startup_update_check(handle.clone());
 
@@ -305,6 +408,9 @@ pub fn run() {
             get_app_version,
             check_for_updates,
             install_update,
+            send_wol,
+            get_diagnostics,
+            clear_diagnostics_logs,
         ])
         .run(tauri::generate_context!())
         .expect("error while running HA Desktop");
